@@ -47,6 +47,8 @@
       --shadow-card: 0 2px 14px rgba(0, 0, 0, 0.045), 0 1px 2px rgba(0, 0, 0, 0.03);
       --shadow-shell: 0 26px 75px rgba(0, 0, 0, 0.15), 0 0 0 1px rgba(0, 0, 0, 0.07);
       --slider-track: #E0E0E6;
+      --math-bg: linear-gradient(180deg, #F8FAFF 0%, #F1F4FA 100%);
+      --math-border: rgba(0, 122, 255, 0.2);
       --safe-top: env(safe-area-inset-top, 0px);
       --safe-bottom: env(safe-area-inset-bottom, 0px);
     }
@@ -76,6 +78,8 @@
       --shadow-card: 0 4px 20px rgba(0, 0, 0, 0.4);
       --shadow-shell: 0 30px 85px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(255, 255, 255, 0.09);
       --slider-track: #3A3A3C;
+      --math-bg: linear-gradient(180deg, rgba(10, 132, 255, 0.10) 0%, rgba(44, 44, 46, 0.92) 100%);
+      --math-border: rgba(10, 132, 255, 0.34);
     }
 
     *, *::before, *::after {
@@ -202,6 +206,7 @@
     .pb-4 { padding-bottom: 16px; }
     .pb-6 { padding-bottom: 24px; }
     .pb-8 { padding-bottom: 32px; }
+    .pr-1 { padding-right: 4px; }
     .pr-2 { padding-right: 8px; }
 
     .mt-0\.5 { margin-top: 2px; }
@@ -330,10 +335,10 @@
       overflow: hidden;
     }
 
-    @media (min-width: 520px) {
+    @media (min-width: 540px) {
       #app-shell {
-        max-width: 440px;
-        height: min(94dvh, 900px);
+        max-width: 480px;
+        height: min(94dvh, 920px);
         border-radius: 38px;
         box-shadow: var(--shadow-shell);
       }
@@ -401,18 +406,52 @@
     }
 
     /* ============================================================
-       5. TIPOGRAFÍA MATEMÁTICA & REFERENCIAS ACADÉMICAS
+       5. TIPOGRAFÍA MATEMÁTICA DE ALTA LEGIBILIDAD & REFERENCIAS
        ============================================================ */
     .math-box {
-      background-color: var(--bg-subtle);
-      border: 1px solid var(--border-subtle);
-      border-radius: 16px;
-      padding: 12px 12px;
+      background: var(--math-bg);
+      border: 1px solid var(--math-border);
+      border-left: 3.5px solid var(--accent-blue);
+      border-radius: 14px;
+      padding: 13px 14px;
       text-align: center;
-      font-size: 0.95rem;
+      font-family: "STIX Two Math", "Cambria Math", Georgia, "Times New Roman", serif;
+      font-size: 1.07rem;
+      font-weight: 500;
+      letter-spacing: 0.01em;
       line-height: 1.55;
       color: var(--text-primary);
       overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45);
+    }
+
+    html.dark .math-box {
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    }
+
+    .math-box sub, .math-box sup {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif;
+      font-size: 0.72em;
+      font-weight: 600;
+    }
+
+    .eq-stack {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .eq-row {
+      display: block;
+      width: 100%;
+      padding: 2px 0;
+    }
+
+    .eq-row + .eq-row {
+      border-top: 1px dashed var(--border-subtle);
+      padding-top: 8px;
     }
 
     .frac {
@@ -421,19 +460,64 @@
       align-items: center;
       vertical-align: middle;
       margin: 0 4px;
-      font-size: 0.91em;
-      line-height: 1.22;
+      font-size: 0.94em;
+      line-height: 1.25;
     }
 
     .frac-num {
       border-bottom: 1.5px solid var(--text-primary);
-      padding: 0 5px 2px 5px;
+      padding: 0 7px 3px 7px;
       white-space: nowrap;
     }
 
     .frac-den {
-      padding: 2px 5px 0 5px;
+      padding: 3px 7px 0 7px;
       white-space: nowrap;
+    }
+
+    /* Radical matemático limpio sin colisiones con superíndices */
+    .sqrt {
+      display: inline-flex;
+      align-items: stretch;
+      vertical-align: middle;
+      margin: 0 2px;
+    }
+
+    .sqrt-rad {
+      font-size: 1.25em;
+      line-height: 1;
+      padding-right: 1px;
+      display: inline-flex;
+      align-items: center;
+      font-weight: 400;
+    }
+
+    .sqrt-body {
+      border-top: 1.6px solid var(--text-primary);
+      padding: 3px 6px 0 4px;
+      display: inline-block;
+      white-space: nowrap;
+    }
+
+    .var-chips {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 5px;
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border-subtle);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif;
+    }
+
+    .var-chip {
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 7px;
+      padding: 2px 7px;
     }
 
     .ref-chip {
@@ -688,6 +772,9 @@
          ============================================================ -->
     <main id="view-learn" class="flex-1 flex flex-col min-h-0">
       <div class="px-3.5 py-2 border-b border-subtle bg-app shrink-0 flex items-center gap-1.5 overflow-x-auto no-scrollbar" id="learn-filter-bar"></div>
+      <div class="w-full shrink-0" style="height: 3px; background-color: var(--border-subtle);">
+        <div id="learn-progress-bar" class="h-full transition-all" style="width: 0%; background: linear-gradient(90deg, var(--accent-blue), var(--accent-indigo));"></div>
+      </div>
       <div id="feed-container" class="no-scrollbar"></div>
     </main>
 
@@ -945,7 +1032,9 @@
           short: 'T2',
           title: 'Planeación Financiera y Control',
           subtitle: 'Punto de equilibrio operativo y de efectivo, GAO, GAF y apalancamiento combinado',
-          unit: 'Unidad II'
+          unit: 'Unidad II',
+          color: 'var(--accent-blue)',
+          soft: 'var(--accent-blue-soft)'
         },
         {
           id: 'T3',
@@ -953,7 +1042,9 @@
           short: 'T3',
           title: 'Presupuesto de Capital',
           subtitle: 'Flujos incrementales, Payback, VPN, TIR, efecto Fisher de inflación y vidas distintas (VAE)',
-          unit: 'Unidad III'
+          unit: 'Unidad III',
+          color: 'var(--accent-indigo)',
+          soft: 'var(--accent-indigo-soft)'
         },
         {
           id: 'T4',
@@ -961,15 +1052,19 @@
           short: 'T4',
           title: 'Estructura y Costo de Capital',
           subtitle: 'Trade-off fiscal, costos específicos (kdi, kp, ks, ke), WACC y Costo Marginal (CMC)',
-          unit: 'Unidad III'
+          unit: 'Unidad III',
+          color: 'var(--accent-indigo)',
+          soft: 'var(--accent-indigo-soft)'
         },
         {
           id: 'T5',
           num: 5,
           short: 'T5',
           title: 'Riesgo y Rendimiento',
-          subtitle: 'Riesgo knightiano, carteras de Markowitz, CML vs. SML (CAPM) y carteras ineficientes',
-          unit: 'Unidad IV'
+          subtitle: 'Riesgo knightiano, Frontera Eficiente de Markowitz, CML, SML (CAPM) y carteras ineficientes',
+          unit: 'Unidad IV',
+          color: 'var(--accent-purple)',
+          soft: 'var(--accent-purple-soft)'
         },
         {
           id: 'T6',
@@ -977,7 +1072,9 @@
           short: 'T6',
           title: 'La Política de Dividendos',
           subtitle: 'Irrelevancia M&M (1961), pájaro en mano, modelo residual, splits y readquisiciones',
-          unit: 'Unidad IV'
+          unit: 'Unidad IV',
+          color: 'var(--accent-purple)',
+          soft: 'var(--accent-purple-soft)'
         },
         {
           id: 'T7',
@@ -985,7 +1082,9 @@
           short: 'T7',
           title: 'Valuación de Activos',
           subtitle: '5 definiciones de valor, bonos, acciones preferentes y comunes (crecimiento cero, normal y supernormal)',
-          unit: 'Unidad IV'
+          unit: 'Unidad IV',
+          color: 'var(--accent-green)',
+          soft: 'var(--accent-green-soft)'
         },
         {
           id: 'T8',
@@ -993,7 +1092,9 @@
           short: 'T8',
           title: 'Financiamiento con Acciones Comunes',
           subtitle: 'Evaluación estratégica, control y votación acumulativa, privilegio de suscripción y uso de derechos',
-          unit: 'Unidad V'
+          unit: 'Unidad V',
+          color: 'var(--accent-orange)',
+          soft: 'var(--accent-orange-soft)'
         },
         {
           id: 'T9',
@@ -1001,12 +1102,20 @@
           short: 'T9',
           title: 'Deuda LP y Acciones Preferentes',
           subtitle: 'Préstamos a plazo, bonos (covenants, rescate, reembolso), naturaleza preferente e indiferencia UAII–UPA',
-          unit: 'Unidad V'
+          unit: 'Unidad V',
+          color: 'var(--accent-orange)',
+          soft: 'var(--accent-orange-soft)'
         }
       ];
 
       const frac = (num, den) =>
         `<span class="frac"><span class="frac-num">${num}</span><span class="frac-den">${den}</span></span>`;
+      const sqrt = (expr) =>
+        `<span class="sqrt"><span class="sqrt-rad">&radic;</span><span class="sqrt-body">${expr}</span></span>`;
+      const eqStack = (...rows) =>
+        `<div class="eq-stack">${rows.map(r => `<div class="eq-row">${r}</div>`).join('')}</div>`;
+      const varLegend = (...items) =>
+        `<div class="var-chips">${items.map(i => `<span class="var-chip">${i}</span>`).join('')}</div>`;
 
       /* ------------------------------------------------------------
          3. BANCO MULTI-FORMATO DE TARJETAS INTERACTIVAS (TEMAS 2 AL 9)
@@ -1048,7 +1157,10 @@
           tabs: [
             {
               label: 'PE Operativo (UAII = 0)',
-              formula: `Q<sub>PE</sub> = ${frac('CF', 'P &minus; CV<sub>u</sub>')} &nbsp;&middot;&nbsp; V<sub>PE</sub> = ${frac('CF', '1 &minus; (CV<sub>u</sub> / P)')}`,
+              formula: eqStack(
+                `<i>Q</i><sub>PE</sub> = ${frac('CF', '<i>P</i> &minus; CV<sub>u</sub>')}`,
+                `<i>V</i><sub>PE</sub> = ${frac('CF', '1 &minus; (CV<sub>u</sub> / <i>P</i>)')}`
+              ) + varLegend('CF: Costos fijos', 'P: Precio', 'CVu: Costo var. unit.'),
               points: [
                 '<strong>Criterio:</strong> Nivel de producción donde Ingresos Totales igualan Costos Operativos Totales (UAII = 0).',
                 '<strong>Limitación económica:</strong> Incluye la depreciación (costo hundido contable no erogable) pero ignora el costo de oportunidad del capital (VPN puede ser negativo aunque UAII = 0).'
@@ -1075,7 +1187,7 @@
           tabs: [
             {
               label: 'Operativo (GAO)',
-              formula: `GAO = ${frac('%&Delta; UAII', '%&Delta; Q')} = ${frac('Q(P &minus; CV<sub>u</sub>)', 'Q(P &minus; CV<sub>u</sub>) &minus; CF')}`,
+              formula: `GAO = ${frac('%&Delta; UAII', '%&Delta; <i>Q</i>')} = ${frac('<i>Q</i>(<i>P</i> &minus; CV<sub>u</sub>)', '<i>Q</i>(<i>P</i> &minus; CV<sub>u</sub>) &minus; CF')}`,
               points: [
                 '<strong>Determinante:</strong> Intensidad de capital fijo tecnológico.',
                 '<strong>Propiedad clave:</strong> Tiende a infinito cuando <em>Q</em> se acerca al punto de equilibrio y disminuye conforme las ventas crecen lejos de Q<sub>PE</sub>.'
@@ -1083,7 +1195,7 @@
             },
             {
               label: 'Financiero (GAF)',
-              formula: `GAF = ${frac('%&Delta; UPA', '%&Delta; UAII')} = ${frac('UAII', 'UAII &minus; I &minus; ' + frac('DP', '1 &minus; T'))}`,
+              formula: `GAF = ${frac('%&Delta; UPA', '%&Delta; UAII')} = ${frac('UAII', 'UAII &minus; <i>I</i> &minus; DP / (1 &minus; <i>T</i>)')}`,
               points: [
                 '<strong>Determinante:</strong> Cargas financieras fijas: Intereses (<em>I</em>) y Dividendos Preferentes ajustados antes de impuestos <em>DP/(1&minus;T)</em>.',
                 '<strong>Nota fiscal:</strong> Como <em>DP</em> no es deducible de ISLR, requiere generar <em>DP/(1&minus;T)</em> de UAII para cubrirse.'
@@ -1204,7 +1316,10 @@
           ref: 'Ross et al. (2022) · Weston y Copeland (1995)',
           title: 'Ecuación de Fisher y Vidas Distintas (VAE)',
           intro: 'Dos ajustes esenciales para un economista evaluando proyectos en entornos inflacionarios o con activos de diferente durabilidad:',
-          formula: `(1 + k<sub>nom</sub>) = (1 + k<sub>real</sub>)(1 + &pi;) &nbsp;&middot;&nbsp; VAE = ${frac('VPN', 'FVA(k, n)')}`,
+          formula: eqStack(
+            `(1 + <i>k</i><sub>nom</sub>) = (1 + <i>k</i><sub>real</sub>)(1 + &pi;)`,
+            `VAE = ${frac('VPN', 'FVA(<i>k</i>, <i>n</i>)')}`
+          ) + varLegend('k_nom: Tasa nominal', 'k_real: Tasa real', 'π: Inflación', 'FVA: Factor anualidad'),
           reveals: [
             {
               label: 'Consistencia Inflacionaria (Irving Fisher)',
@@ -1277,7 +1392,10 @@
           ref: 'Weston y Brigham (1994), Cap. 11 · Ross et al. (2022), Cap. 14',
           title: 'Costos Componentes y Costo Marginal (CMC)',
           intro: 'En condiciones normales se cumple la desigualdad <strong>k<sub>di</sub> &lt; k<sub>p</sub> &lt; k<sub>s</sub> &lt; k<sub>e</sub></strong> debido a la prelación de cobro, el escudo fiscal y los costos de flotación.',
-          formula: `WACC = w<sub>d</sub>k<sub>d</sub>(1&minus;T) + w<sub>p</sub>k<sub>p</sub> + w<sub>s</sub>k<sub>s</sub> &nbsp;&middot;&nbsp; PR<sub>UR</sub> = ${frac('UR Disponibles', 'w<sub>s</sub>')}`,
+          formula: eqStack(
+            `WACC = <i>w</i><sub>d</sub><i>k</i><sub>d</sub>(1 &minus; <i>T</i>) + <i>w</i><sub>p</sub><i>k</i><sub>p</sub> + <i>w</i><sub>s</sub><i>k</i><sub>s</sub>`,
+            `PR<sub>UR</sub> = ${frac('Utilidades Retenidas', '<i>w</i><sub>s</sub>')}`
+          ) + varLegend('wd, wp, ws: Pesos meta', 'T: Tasa ISLR', 'PR_UR: Punto de ruptura'),
           reveals: [
             {
               label: 'Deuda (kdi) y Preferentes (kp)',
@@ -1338,7 +1456,8 @@
             },
             {
               label: 'Markowitz (1952)',
-              formula: `&sigma;<sub>p</sub> = &radic;<span style="text-decoration: overline;">w<sub>A</sub><sup>2</sup>&sigma;<sub>A</sub><sup>2</sup> + w<sub>B</sub><sup>2</sup>&sigma;<sub>B</sub><sup>2</sup> + 2w<sub>A</sub>w<sub>B</sub>&rho;<sub>AB</sub>&sigma;<sub>A</sub>&sigma;<sub>B</sub></span>`,
+              formula: `&sigma;<sub>p</sub> = ${sqrt('<i>w</i><sub>A</sub><sup>2</sup>&sigma;<sub>A</sub><sup>2</sup> + <i>w</i><sub>B</sub><sup>2</sup>&sigma;<sub>B</sub><sup>2</sup> + 2<i>w</i><sub>A</sub><i>w</i><sub>B</sub>&rho;<sub>AB</sub>&sigma;<sub>A</sub>&sigma;<sub>B</sub>')}` +
+                varLegend('w: Pesos de cartera', 'σ: Desv. estándar', 'ρ: Correlación (−1 a +1)'),
               points: [
                 '<strong>Dominancia Media-Varianza:</strong> En una cartera de <em>N</em> activos, cuando <em>N</em> crece, las varianzas individuales se diluyen y el riesgo de la cartera queda gobernado casi exclusivamente por la <strong>covarianza media</strong> entre títulos.',
                 '<strong>Frontera Eficiente:</strong> Conjunto de carteras que maximizan E(R) para cada nivel de &sigma; (siempre que &rho; &lt; +1, la curva se comba hacia la izquierda reduciendo riesgo).'
@@ -1357,7 +1476,8 @@
           tabs: [
             {
               label: 'CML (Eficientes)',
-              formula: `E(R<sub>p</sub>) = R<sub>f</sub> + ${frac('E(R<sub>m</sub>) &minus; R<sub>f</sub>', '&sigma;<sub>m</sub>')}&sigma;<sub>p</sub>`,
+              formula: `E(<i>R</i><sub>p</sub>) = <i>R</i><sub>f</sub> + ${frac('E(<i>R</i><sub>M</sub>) &minus; <i>R</i><sub>f</sub>', '&sigma;<sub>M</sub>')} &middot; &sigma;<sub>p</sub>` +
+                varLegend('Rf: Tasa libre de riesgo', 'M: Cartera de Mercado (tangencia)', 'Pendiente = Ratio de Sharpe'),
               points: [
                 '<strong>Teorema de Separación de Tobin:</strong> Al combinar el activo libre de riesgo (R<sub>f</sub>) con la Cartera de Mercado (M), la frontera eficiente se vuelve una línea recta.',
                 '<strong>Pendiente (Ratio de Sharpe):</strong> Precio de mercado del riesgo por unidad de volatilidad total (&sigma;). Solo carteras perfectamente diversificadas yacen en la CML.'
@@ -1365,13 +1485,26 @@
             },
             {
               label: 'SML y Alfa (&alpha;)',
-              formula: `R<sub>req,i</sub> = R<sub>f</sub> + &beta;<sub>i</sub>[E(R<sub>m</sub>) &minus; R<sub>f</sub>] &nbsp;&middot;&nbsp; &beta;<sub>i</sub> = ${frac('Cov(R<sub>i</sub>, R<sub>m</sub>)', '&sigma;<sub>m</sub><sup>2</sup>')}`,
+              formula: eqStack(
+                `<i>R</i><sub>req,i</sub> = <i>R</i><sub>f</sub> + &beta;<sub>i</sub>[E(<i>R</i><sub>M</sub>) &minus; <i>R</i><sub>f</sub>]`,
+                `&beta;<sub>i</sub> = ${frac('Cov(<i>R</i><sub>i</sub>, <i>R</i><sub>M</sub>)', '&sigma;<sub>M</sub><sup>2</sup>')}`
+              ) + varLegend('β: Riesgo sistemático', 'α = E(Ri) − Rreq'),
               points: [
                 '<strong>Carteras Ineficientes:</strong> Bajo la CML en el plano (E(R), &sigma;), pero en equilibrio <strong>TODAS caen exactamente sobre la SML</strong> en el plano (E(R), &beta;) porque el mercado no paga por riesgo diversificable.',
                 '<strong>Desequilibrio (Alfa de Jensen):</strong> Si E(R<sub>i</sub>) &gt; R<sub>req</sub> (&alpha; &gt; 0, arriba de la SML) el activo está <strong>subvaluado</strong>; si &alpha; &lt; 0 (debajo de la SML), está <strong>sobrevaluado</strong>.'
               ]
             }
           ]
+        },
+        {
+          id: 't5-frontier',
+          topic: 'T5',
+          type: 'sim',
+          simId: 'sim-t5-frontier',
+          badge: 'Gráfica Clásica · Markowitz + CML',
+          ref: 'Markowitz (1952) · Weston y Copeland (1995), Cap. 7',
+          title: 'Frontera Eficiente, Tangencia CML y Cartera de Mercado (M)',
+          intro: 'Mueve la correlación (ρ), la tasa libre de riesgo (Rf) y tu peso en la Cartera de Mercado (w_M) para observar en vivo cómo se curva la frontera de Markowitz y dónde hace tangencia exacta la CML.'
         },
         {
           id: 't5-3',
@@ -1520,7 +1653,8 @@
           ref: 'Ross et al. (2022), Cap. 7 · Weston y Brigham (1994), Cap. 10',
           title: 'Valuación de Bonos y Teoremas de Tasas',
           intro: 'Un bono corporativo promete una anualidad de cupones fijos (<em>I = c &middot; M</em>) más la devolución del valor nominal o a la par (<em>M</em>) al vencimiento <em>n</em>.',
-          formula: `V<sub>B</sub> = I &times; ${frac('1 &minus; (1 + k<sub>d</sub>)<sup>&minus;n</sup>', 'k<sub>d</sub>')} + ${frac('M', '(1 + k<sub>d</sub>)<sup>n</sup>')}`,
+          formula: `<i>V</i><sub>B</sub> = <i>I</i> &middot; ${frac('1 &minus; (1 + <i>k</i><sub>d</sub>)<sup>&minus;n</sup>', '<i>k</i><sub>d</sub>')} + ${frac('<i>M</i>', '(1 + <i>k</i><sub>d</sub>)<sup>n</sup>')}` +
+            varLegend('I = c · M (Cupón)', 'kd: Rendimiento YTM', 'M: Valor par', 'n: Períodos'),
           reveals: [
             {
               label: 'Prima, Par y Descuento (Relación Inversa)',
@@ -1557,7 +1691,10 @@
           tabs: [
             {
               label: 'Acciones Preferentes',
-              formula: `V<sub>p</sub> = ${frac('D<sub>p</sub>', 'k<sub>p</sub>')} &nbsp;&nbsp;&hArr;&nbsp;&nbsp; k<sub>p</sub> = ${frac('D<sub>p</sub>', 'P<sub>p</sub>')}`,
+              formula: eqStack(
+                `<i>V</i><sub>p</sub> = ${frac('<i>D</i><sub>p</sub>', '<i>k</i><sub>p</sub>')}`,
+                `<i>k</i><sub>p</sub> = ${frac('<i>D</i><sub>p</sub>', '<i>P</i><sub>p</sub>')}`
+              ),
               points: [
                 '<strong>Perpetuidad pura:</strong> Como promete un dividendo constante <em>D<sub>p</sub></em> sin fecha de vencimiento, la fórmula de anualidad con <em>n &rarr; &infin;</em> colapsa en <em>D<sub>p</sub> / k<sub>p</sub></em>.',
                 '<strong>Sensibilidad:</strong> Si suben las tasas de mercado <em>k<sub>p</sub></em>, el precio cae proporcionalmente igual que un bono perpetuo (<em>consol</em>).'
@@ -1565,7 +1702,10 @@
             },
             {
               label: 'Acciones Comunes',
-              formula: `P<sub>0</sub> = &sum;<sub>t=1</sub><sup>&infin;</sup> ${frac('D<sub>t</sub>', '(1 + k<sub>s</sub>)<sup>t</sup>')} &nbsp;&middot;&nbsp; k&#770;<sub>s</sub> = ${frac('D<sub>1</sub>', 'P<sub>0</sub>')} + g`,
+              formula: eqStack(
+                `<i>P</i><sub>0</sub> = &sum;<sub>t=1</sub><sup>&infin;</sup> ${frac('<i>D</i><sub>t</sub>', '(1 + <i>k</i><sub>s</sub>)<sup>t</sup>')}`,
+                `<i>k&#770;</i><sub>s</sub> = ${frac('<i>D</i><sub>1</sub>', '<i>P</i><sub>0</sub>')} + <i>g</i>`
+              ) + varLegend('D1/P0: Rend. por dividendo', 'g: Ganancia de capital'),
               points: [
                 '<strong>¿Y si vendo en 1 año?:</strong> Como <em>P<sub>0</sub> = (D<sub>1</sub> + P<sub>1</sub>)/(1+k<sub>s</sub>)</em> y <em>P<sub>1</sub></em> depende de <em>D<sub>2</sub> + P<sub>2</sub></em>, al sustituir recursivamente el precio siempre es el VP de todos los dividendos futuros.',
                 '<strong>Dos motores del rendimiento:</strong> Rendimiento por dividendos (<em>D<sub>1</sub>/P<sub>0</sub></em>) + Ganancia esperada de capital (<em>g</em>).'
@@ -1627,7 +1767,10 @@
             },
             {
               label: 'Normal (Gordon)',
-              formula: `P<sub>0</sub> = ${frac('D<sub>0</sub>(1 + g)', 'k<sub>s</sub> &minus; g')} = ${frac('D<sub>1</sub>', 'k<sub>s</sub> &minus; g')} = ${frac('UPA<sub>1</sub>', 'k<sub>s</sub>')} + PVGO`,
+              formula: eqStack(
+                `<i>P</i><sub>0</sub> = ${frac('<i>D</i><sub>0</sub>(1 + <i>g</i>)', '<i>k</i><sub>s</sub> &minus; <i>g</i>')} = ${frac('<i>D</i><sub>1</sub>', '<i>k</i><sub>s</sub> &minus; <i>g</i>')}`,
+                `<i>P</i><sub>0</sub> = ${frac('UPA<sub>1</sub>', '<i>k</i><sub>s</sub>')} + PVGO`
+              ) + varLegend('Condición: ks > g', 'PVGO: Valor oport. crecimiento'),
               points: [
                 '<strong>Condición de convergencia:</strong> Exige estrictamente <strong>k<sub>s</sub> &gt; g</strong>; es imposible que una firma crezca para siempre más rápido que la economía agregada.',
                 '<strong>Descomposición M&M (1961):</strong> El precio equivale al valor sin crecimiento (<em>UPA<sub>1</sub>/k<sub>s</sub></em>) más el <strong>Valor Presente de las Oportunidades de Crecimiento (PVGO)</strong>.'
@@ -1635,7 +1778,10 @@
             },
             {
               label: 'Supernormal',
-              formula: `P<sub>0</sub> = &sum;<sub>t=1</sub><sup>N</sup> ${frac('D<sub>t</sub>', '(1+k<sub>s</sub>)<sup>t</sup>')} + ${frac('1', '(1+k<sub>s</sub>)<sup>N</sup>')} &times; ${frac('D<sub>N</sub>(1+g<sub>n</sub>)', 'k<sub>s</sub> &minus; g<sub>n</sub>')}`,
+              formula: eqStack(
+                `<i>P</i><sub>0</sub> = &sum;<sub>t=1</sub><sup>N</sup> ${frac('<i>D</i><sub>t</sub>', '(1 + <i>k</i><sub>s</sub>)<sup>t</sup>')} + ${frac('<i>P</i><sub>N</sub>', '(1 + <i>k</i><sub>s</sub>)<sup>N</sup>')}`,
+                `<i>P</i><sub>N</sub> = ${frac('<i>D</i><sub>N</sub>(1 + <i>g</i><sub>n</sub>)', '<i>k</i><sub>s</sub> &minus; <i>g</i><sub>n</sub>')}`
+              ) + varLegend('N: Años etapa rápida', 'gn: Crecimiento estable (< ks)'),
               points: [
                 '<strong>Ciclo de vida schumpeteriano:</strong> La firma disfruta crecimiento supernormal <em>g<sub>s</sub></em> durante <em>N</em> años (aquí sí puede ocurrir <em>g<sub>s</sub> &gt; k<sub>s</sub></em> temporalmente) hasta que entra competencia y aterriza en <em>g<sub>n</sub> &lt; k<sub>s</sub></em>.',
                 '<strong>Método:</strong> 1) Proyectar y descontar cada dividendo de <em>1..N</em>; 2) Calcular el precio horizonte <em>P<sub>N</sub> = D<sub>N+1</sub>/(k<sub>s</sub> &minus; g<sub>n</sub>)</em> y descontarlo <em>N</em> años.'
@@ -2676,16 +2822,16 @@
          7. ATLAS DE FÓRMULAS PARA EL LABORATORIO (BUSCABLE)
          ------------------------------------------------------------ */
       const FORMULA_ATLAS = [
-        { topic: 'T2', name: 'Punto de Equilibrio Operativo y Efectivo', eq: `Q<sub>PE</sub> = ${frac('CF', 'P &minus; CV<sub>u</sub>')} &nbsp;|&nbsp; Q<sub>PE,ef</sub> = ${frac('CF &minus; Dep', 'P &minus; CV<sub>u</sub>')}`, note: 'Unidades mínimas para UAII = 0 y FCO = 0 respectivamente.' },
-        { topic: 'T2', name: 'Grados de Apalancamiento (GAO, GAF, GAC)', eq: `GAO = ${frac('MC', 'UAII')} &middot; GAF = ${frac('UAII', 'UAII &minus; I &minus; DP/(1&minus;T)')} &middot; GAC = GAO&times;GAF`, note: 'Elasticidades encadenadas desde Ventas hasta UPA.' },
-        { topic: 'T3', name: 'VPN, Ecuación de Fisher y VAE', eq: `VPN = &sum;${frac('FE<sub>t</sub>', '(1+k)<sup>t</sup>')} &minus; I<sub>0</sub> &nbsp;|&nbsp; 1+k<sub>n</sub> = (1+k<sub>r</sub>)(1+&pi;)`, note: 'VAE = VPN / FVA(k,n) para comparar proyectos repetibles de vidas distintas.' },
-        { topic: 'T4', name: 'WACC (CPPC) y Punto de Ruptura', eq: `WACC = w<sub>d</sub>k<sub>d</sub>(1&minus;T) + w<sub>p</sub>k<sub>p</sub> + w<sub>s</sub>k<sub>s</sub> &nbsp;|&nbsp; PR = ${frac('UR', 'w<sub>s</sub>')}`, note: 'k_e = D₁/[P₀(1−F)] + g incorpora costos de flotación F.' },
-        { topic: 'T5', name: 'Riesgo de Cartera (Markowitz) y CAPM (SML)', eq: `R<sub>req</sub> = R<sub>f</sub> + &beta;<sub>i</sub>(R<sub>m</sub> &minus; R<sub>f</sub>) &nbsp;|&nbsp; &alpha;<sub>i</sub> = E(R<sub>i</sub>) &minus; R<sub>req</sub>`, note: 'β_i = Cov(R_i, R_m) / σ²_m. α > 0 indica título subvaluado.' },
-        { topic: 'T6', name: 'Política Residual de Dividendos', eq: `Div = máx(0, &nbsp; UN &minus; w<sub>s</sub> &middot; I<sub>óptima</sub>)`, note: 'Payout = Div / UN; Tasa de retención b = 1 − Payout.' },
-        { topic: 'T7', name: 'Valuación de Bonos y Preferentes', eq: `V<sub>B</sub> = I${frac('1&minus;(1+k<sub>d</sub>)<sup>&minus;n</sup>', 'k<sub>d</sub>')} + ${frac('M', '(1+k<sub>d</sub>)<sup>n</sup>')} &nbsp;|&nbsp; V<sub>p</sub> = ${frac('D<sub>p</sub>', 'k<sub>p</sub>')}`, note: 'Para cupón semestral usar I/2, kd/2 y 2n períodos.' },
-        { topic: 'T7', name: 'Valuación de Acciones (Gordon, PVGO y Supernormal)', eq: `P<sub>0</sub> = ${frac('D<sub>1</sub>', 'k<sub>s</sub> &minus; g')} = ${frac('UPA<sub>1</sub>', 'k<sub>s</sub>')} + PVGO &nbsp;(g = b &middot; ROE)`, note: 'En supernormal: sumar VP(D₁..D_N) + VP de P_N = D_(N+1)/(ks − g_n).' },
-        { topic: 'T8', name: 'Derechos de Suscripción y Votación Acumulativa', eq: `R<sub>on</sub> = ${frac('P<sub>0</sub> &minus; P<sub>s</sub>', 'N + 1')} &nbsp;|&nbsp; P<sub>ex</sub> = P<sub>0</sub> &minus; R<sub>on</sub> &nbsp;|&nbsp; Acc = &lfloor;${frac('S&middot;d', 'D+1')}&rfloor;+1`, note: 'N = Acciones antiguas / Acciones nuevas.' },
-        { topic: 'T9', name: 'Punto de Indiferencia UAII–UPA y Costo Neto Deuda', eq: `${frac('(UAII*&minus;I<sub>1</sub>)(1&minus;T)&minus;DP<sub>1</sub>', 'N<sub>1</sub>')} = ${frac('(UAII*&minus;I<sub>2</sub>)(1&minus;T)&minus;DP<sub>2</sub>', 'N<sub>2</sub>')}`, note: 'En reembolso de bonos descontar ahorros de intereses a k_di,nueva.' }
+        { topic: 'T2', name: 'Punto de Equilibrio Operativo y Efectivo', eq: eqStack(`<i>Q</i><sub>PE</sub> = ${frac('CF', '<i>P</i> &minus; CV<sub>u</sub>')}`, `<i>Q</i><sub>PE,ef</sub> = ${frac('CF &minus; Dep', '<i>P</i> &minus; CV<sub>u</sub>')}`), note: 'Unidades mínimas para UAII = 0 y FCO = 0 respectivamente.' },
+        { topic: 'T2', name: 'Grados de Apalancamiento (GAO, GAF, GAC)', eq: eqStack(`GAO = ${frac('MC', 'UAII')} &nbsp;&middot;&nbsp; GAC = GAO &times; GAF`, `GAF = ${frac('UAII', 'UAII &minus; <i>I</i> &minus; DP/(1 &minus; <i>T</i>)')}`), note: 'Elasticidades encadenadas desde Ventas hasta UPA.' },
+        { topic: 'T3', name: 'VPN, Ecuación de Fisher y VAE', eq: eqStack(`VPN = &sum; ${frac('FE<sub>t</sub>', '(1 + <i>k</i>)<sup>t</sup>')} &minus; <i>I</i><sub>0</sub>`, `(1 + <i>k</i><sub>nom</sub>) = (1 + <i>k</i><sub>real</sub>)(1 + &pi;)`), note: 'VAE = VPN / FVA(k,n) para comparar proyectos repetibles de vidas distintas.' },
+        { topic: 'T4', name: 'WACC (CPPC) y Punto de Ruptura', eq: eqStack(`WACC = <i>w</i><sub>d</sub><i>k</i><sub>d</sub>(1 &minus; <i>T</i>) + <i>w</i><sub>p</sub><i>k</i><sub>p</sub> + <i>w</i><sub>s</sub><i>k</i><sub>s</sub>`, `PR<sub>UR</sub> = ${frac('UR Disponibles', '<i>w</i><sub>s</sub>')}`), note: 'k_e = D₁/[P₀(1−F)] + g incorpora costos de flotación F.' },
+        { topic: 'T5', name: 'Markowitz (2 Activos), CML y CAPM (SML)', eq: eqStack(`&sigma;<sub>p</sub> = ${sqrt('<i>w</i><sub>A</sub><sup>2</sup>&sigma;<sub>A</sub><sup>2</sup> + <i>w</i><sub>B</sub><sup>2</sup>&sigma;<sub>B</sub><sup>2</sup> + 2<i>w</i><sub>A</sub><i>w</i><sub>B</sub>&rho;&sigma;<sub>A</sub>&sigma;<sub>B</sub>')}`, `<i>R</i><sub>req</sub> = <i>R</i><sub>f</sub> + &beta;<sub>i</sub>(<i>R</i><sub>M</sub> &minus; <i>R</i><sub>f</sub>) &nbsp;&middot;&nbsp; &alpha;<sub>i</sub> = E(<i>R</i><sub>i</sub>) &minus; <i>R</i><sub>req</sub>`), note: 'CML aplica a carteras eficientes (usa σ); SML aplica a todo título (usa β).' },
+        { topic: 'T6', name: 'Política Residual de Dividendos', eq: `Div = máx(0, &nbsp; UN &minus; <i>w</i><sub>s</sub> &middot; <i>I</i><sub>óptima</sub>)`, note: 'Payout = Div / UN; Tasa de retención b = 1 − Payout.' },
+        { topic: 'T7', name: 'Valuación de Bonos y Preferentes', eq: eqStack(`<i>V</i><sub>B</sub> = <i>I</i> &middot; ${frac('1 &minus; (1 + <i>k</i><sub>d</sub>)<sup>&minus;n</sup>', '<i>k</i><sub>d</sub>')} + ${frac('<i>M</i>', '(1 + <i>k</i><sub>d</sub>)<sup>n</sup>')}`, `<i>V</i><sub>p</sub> = ${frac('<i>D</i><sub>p</sub>', '<i>k</i><sub>p</sub>')}`), note: 'Para cupón semestral usar I/2, kd/2 y 2n períodos.' },
+        { topic: 'T7', name: 'Valuación de Acciones (Gordon, PVGO y Supernormal)', eq: eqStack(`<i>P</i><sub>0</sub> = ${frac('<i>D</i><sub>1</sub>', '<i>k</i><sub>s</sub> &minus; <i>g</i>')} = ${frac('UPA<sub>1</sub>', '<i>k</i><sub>s</sub>')} + PVGO`, `<i>P</i><sub>0</sub> = &sum;<sub>t=1</sub><sup>N</sup> ${frac('<i>D</i><sub>t</sub>', '(1+<i>k</i><sub>s</sub>)<sup>t</sup>')} + ${frac('<i>P</i><sub>N</sub>', '(1+<i>k</i><sub>s</sub>)<sup>N</sup>')}`), note: 'Con g = b × ROE; retener utilidades crea PVGO > 0 solo si ROE > ks.' },
+        { topic: 'T8', name: 'Derechos de Suscripción y Votación Acumulativa', eq: eqStack(`<i>R</i><sub>on</sub> = ${frac('<i>P</i><sub>0</sub> &minus; <i>P</i><sub>s</sub>', '<i>N</i> + 1')} &nbsp;&middot;&nbsp; <i>P</i><sub>ex</sub> = <i>P</i><sub>0</sub> &minus; <i>R</i><sub>on</sub>`, `Acciones mín. = &lfloor; ${frac('<i>S</i> &middot; <i>d</i>', '<i>D</i> + 1')} &rfloor; + 1`), note: 'N = Acciones antiguas / Acciones nuevas. R_ex = (P_ex − Ps) / N.' },
+        { topic: 'T9', name: 'Punto de Indiferencia UAII–UPA y Costo Neto Deuda', eq: `${frac('(UAII* &minus; <i>I</i><sub>1</sub>)(1 &minus; <i>T</i>) &minus; DP<sub>1</sub>', '<i>N</i><sub>1</sub>')} = ${frac('(UAII* &minus; <i>I</i><sub>2</sub>)(1 &minus; <i>T</i>) &minus; DP<sub>2</sub>', '<i>N</i><sub>2</sub>')}`, note: 'En reembolso de bonos descontar ahorros de intereses a k_di,nueva.' }
       ];
 
       /* ------------------------------------------------------------
@@ -2768,6 +2914,7 @@
       const viewSyllabus = document.getElementById('view-syllabus');
       const feedContainer = document.getElementById('feed-container');
       const learnFilterBar = document.getElementById('learn-filter-bar');
+      const learnProgressBar = document.getElementById('learn-progress-bar');
       const xpCountEl = document.getElementById('xp-count');
       const xpBadgeEl = document.getElementById('xp-badge');
       const toastPill = document.getElementById('toast-pill');
@@ -2806,6 +2953,14 @@
         }
       }
 
+      function updateLearnProgressBar() {
+        if (!learnProgressBar) return;
+        const list = getFilteredCards();
+        const done = list.filter(c => state.completedCards.includes(c.id)).length;
+        const pct = list.length ? Math.round((done / list.length) * 100) : 0;
+        learnProgressBar.style.width = `${pct}%`;
+      }
+
       function markCardCompleted(cardId, silent = false) {
         if (!cardId) return;
         if (!state.completedCards.includes(cardId)) {
@@ -2817,6 +2972,7 @@
             badge.style.color = 'var(--accent-green)';
             badge.style.backgroundColor = 'var(--accent-green-soft)';
           }
+          updateLearnProgressBar();
           addXP(10, silent ? null : 'Tarjeta completada');
         }
       }
@@ -2883,7 +3039,8 @@
       const SIM_CATALOG = [
         { id: 'sim-t2', topic: 'T2', short: 'T2 · Equilibrio & GAC', title: 'Equilibrio Operativo/Efectivo y Apalancamiento', cardId: 't2-4' },
         { id: 'sim-t3', topic: 'T3', short: 'T3 · Perfil VPN & TIR', title: 'Valor Presente Neto y Curva TIR', cardId: 't3-4' },
-        { id: 'sim-t4', topic: 'T4', short: 'T4 · WACC & Ruptura', title: 'WACC, Escudo Fiscal y Punto de Ruptura', cardId: 't4-3' },
+        { id: 'sim-t4', topic: 'T4', short: 'T4 · WACC & Trade-Off', title: 'WACC, Escudo Fiscal y Curva Óptima', cardId: 't4-3' },
+        { id: 'sim-t5-frontier', topic: 'T5', short: 'T5 · Markowitz + CML', title: 'Frontera Eficiente de Markowitz, CML y Cartera M', cardId: 't5-frontier' },
         { id: 'sim-t5', topic: 'T5', short: 'T5 · SML & Alfa CAPM', title: 'Línea SML (CAPM) y Valuación de Alfa', cardId: 't5-3' },
         { id: 'sim-t6', topic: 'T6', short: 'T6 · Dividendos & Splits', title: 'Efectivo, Acciones, Split 2:1 y Recompra', cardId: 't6-3' },
         { id: 'sim-t7-bonds', topic: 'T7', short: 'T7 · Bonos & Converg.', title: 'Valuación de Bonos y Convergencia al Par', cardId: 't7-3' },
@@ -2921,11 +3078,13 @@
                 </div>
               </div>
               <div class="p-2.5 rounded-2xl bg-subtle border border-subtle">
-                <div class="flex justify-between items-center text-[11px] font-semibold mb-1">
-                  <span class="text-secondary">Diagnóstico (Q = 3.000 uds)</span>
-                  <span data-el="risk-label" style="color: var(--accent-orange);">Riesgo Moderado</span>
+                <div class="flex justify-between items-center text-[10.5px] font-semibold mb-1 px-1">
+                  <span style="color: var(--accent-green);">━ Ingresos (IT)</span>
+                  <span style="color: var(--accent-red);">━ Costos (CT)</span>
+                  <span data-el="risk-label" style="color: var(--accent-orange);">Moderado</span>
                 </div>
-                <div class="w-full h-2 rounded-full overflow-hidden" style="background-color: var(--border-subtle);">
+                <svg data-el="svg" viewBox="0 0 320 106" class="w-full overflow-visible" style="height: 102px;"></svg>
+                <div class="w-full h-1.5 rounded-full overflow-hidden mt-1.5" style="background-color: var(--border-subtle);">
                   <div data-el="risk-bar" class="h-full rounded-full transition-all" style="width: 40%; background-color: var(--accent-orange);"></div>
                 </div>
               </div>
@@ -3021,11 +3180,16 @@
                 </div>
               </div>
               <div class="p-2.5 rounded-2xl bg-subtle border border-subtle">
-                <div class="flex justify-between text-[11px] font-medium text-secondary mb-1">
-                  <span>Deuda (<span data-el="wd-lbl">40%</span> · k<sub>di</sub>=<span data-el="kdi">6.3%</span>)</span>
-                  <span>Capital (<span data-el="ws-lbl">60%</span> · Escudo <span style="color:var(--accent-green);" data-el="shield">−1.08%</span>)</span>
+                <div class="flex justify-between text-[10.5px] font-semibold text-secondary mb-1 px-1">
+                  <span>Curva en U del Trade-Off (WACC vs. Deuda)</span>
+                  <span>Escudo <strong style="color:var(--accent-green);" data-el="shield">−1.08%</strong></span>
                 </div>
-                <div class="w-full h-2.5 rounded-full overflow-hidden flex" style="background-color: var(--border-subtle);">
+                <svg data-el="svg" viewBox="0 0 320 104" class="w-full overflow-visible" style="height: 100px;"></svg>
+                <div class="flex justify-between text-[10.5px] font-medium text-secondary mt-1 mb-1">
+                  <span>Deuda (<span data-el="wd-lbl">40%</span> · k<sub>di</sub>=<span data-el="kdi">6.3%</span>)</span>
+                  <span>Capital (<span data-el="ws-lbl">60%</span>)</span>
+                </div>
+                <div class="w-full h-2 rounded-full overflow-hidden flex" style="background-color: var(--border-subtle);">
                   <div data-el="bar-d" class="h-full transition-all" style="width: 24%; background-color: var(--accent-green);"></div>
                   <div data-el="bar-s" class="h-full transition-all" style="width: 76%; background-color: var(--accent-blue);"></div>
                 </div>
@@ -3050,6 +3214,58 @@
                     <div class="flex justify-between text-[11.5px] font-medium"><span class="text-secondary">k<sub>s</sub> (UR=$600k)</span><span class="font-bold text-primary tabular-nums" data-el="val-ks">13.5%</span></div>
                     <input type="range" data-inp="ks" class="ios-slider" min="8" max="22" step="0.5" value="13.5" />
                   </div>
+                </div>
+              </div>
+            </div>
+          `;
+        }
+
+        /* SIMULADOR T5A: FRONTERA EFICIENTE DE MARKOWITZ + CML + TANGENCIA CARTERA M */
+        if (simId === 'sim-t5-frontier') {
+          return `
+            <div class="sim-widget flex flex-col gap-2.5" data-sim-type="sim-t5-frontier">
+              <div class="grid grid-cols-3 gap-1.5">
+                <div class="p-2 rounded-xl bg-subtle border border-subtle text-center">
+                  <div class="text-[9.5px] font-semibold text-secondary">Cartera M (Tang.)</div>
+                  <div class="text-[12.5px] font-bold tabular-nums mt-0.5" style="color: var(--accent-green);" data-el="m-stats">14.2% · σ13.7%</div>
+                </div>
+                <div class="p-2 rounded-xl bg-subtle border border-subtle text-center">
+                  <div class="text-[9.5px] font-semibold text-secondary">Ratio Sharpe (CML)</div>
+                  <div class="text-[13.5px] font-bold tabular-nums mt-0.5" style="color: var(--accent-indigo);" data-el="sharpe">0.786</div>
+                </div>
+                <div class="p-2 rounded-xl bg-subtle border border-subtle text-center">
+                  <div class="text-[9.5px] font-semibold text-secondary">Tu Cartera P*</div>
+                  <div class="text-[12.5px] font-bold tabular-nums mt-0.5" style="color: var(--accent-blue);" data-el="p-stats">14.2% · σ13.7%</div>
+                </div>
+              </div>
+
+              <div class="p-2.5 rounded-2xl bg-subtle border border-subtle">
+                <div class="flex justify-between text-[10px] font-semibold mb-1 px-1 flex-wrap gap-1">
+                  <span style="color: var(--accent-indigo);">━ Frontera Eficiente</span>
+                  <span style="color: var(--accent-green);">━ CML (Tangente en M)</span>
+                  <span style="color: var(--accent-orange);">● Ineficiente</span>
+                </div>
+                <svg data-el="svg" viewBox="0 0 320 156" class="w-full overflow-visible" style="height: 152px;"></svg>
+                <div class="text-[10.5px] text-secondary mt-1 flex justify-between px-1" data-el="weights-lbl">
+                  <span>Pesos en M: 58% Activo A · 42% Activo B</span>
+                  <span class="font-semibold text-primary" data-el="mvp-lbl">MVP σ=12.4%</span>
+                </div>
+              </div>
+
+              <div class="flex flex-col gap-2">
+                <div class="grid grid-cols-2 gap-2.5">
+                  <div>
+                    <div class="flex justify-between text-[11px] font-medium"><span class="text-secondary">Correlación (&rho;<sub>AB</sub>)</span><span class="font-bold text-primary tabular-nums" data-el="val-rho">0.00</span></div>
+                    <input type="range" data-inp="rho" class="ios-slider" min="-0.85" max="0.55" step="0.05" value="0" />
+                  </div>
+                  <div>
+                    <div class="flex justify-between text-[11px] font-medium"><span class="text-secondary">Tasa Libre (R<sub>f</sub>)</span><span class="font-bold text-primary tabular-nums" data-el="val-rf">3.5%</span></div>
+                    <input type="range" data-inp="rf" class="ios-slider" min="1" max="5.5" step="0.5" value="3.5" />
+                  </div>
+                </div>
+                <div>
+                  <div class="flex justify-between text-[11px] font-medium"><span class="text-secondary">Asignación en Cartera de Mercado (w<sub>M</sub>)</span><span class="font-bold tabular-nums" style="color: var(--accent-blue);" data-el="val-wm">100% (En M)</span></div>
+                  <input type="range" data-inp="wm" class="ios-slider" min="0" max="140" step="10" value="100" />
                 </div>
               </div>
             </div>
@@ -3418,6 +3634,35 @@
                 gacEl.style.color = col;
                 lbl.textContent = gac < 2.8 ? 'Riesgo Conservador' : (gac < 5.5 ? 'Riesgo Moderado' : 'Alto Riesgo Combinado');
               }
+
+              // Gráfico Break-Even SVG (Q de 0 a 5.000 uds)
+              const padL = 32, padR = 12, padT = 8, padB = 18;
+              const W = 320 - padL - padR, H = 106 - padT - padB;
+              const maxQ = 5000, maxY = Math.max(P * maxQ, CF + CV * maxQ);
+              const xOf = q => padL + (Math.min(maxQ, Math.max(0, q)) / maxQ) * W;
+              const yOf = v => padT + H - (Math.min(maxY, Math.max(0, v)) / maxY) * H;
+              const xQpe = xOf(qpe), yQpe = yOf(P * Math.min(maxQ, qpe));
+              const xCur = xOf(Q), yIT = yOf(P * Q), yCT = yOf(CF + CV * Q);
+
+              qEl('svg').innerHTML = `
+                <line x1="${padL}" y1="${padT + H}" x2="${padL + W}" y2="${padT + H}" stroke="var(--border-subtle)" stroke-width="1.2" />
+                <line x1="${padL}" y1="${padT}" x2="${padL}" y2="${padT + H}" stroke="var(--border-subtle)" stroke-width="1.2" />
+                <line x1="${padL}" y1="${yOf(CF).toFixed(1)}" x2="${padL + W}" y2="${yOf(CF).toFixed(1)}" stroke="var(--text-tertiary)" stroke-width="1" stroke-dasharray="3 3" />
+                <text x="2" y="${(yOf(CF) + 3).toFixed(1)}" fill="var(--text-tertiary)" font-size="8.5">CF</text>
+                <text x="${padL}" y="102" fill="var(--text-tertiary)" font-size="8.5">0</text>
+                <text x="${(xCur - 12).toFixed(1)}" y="102" fill="var(--accent-blue)" font-size="8.5" font-weight="700">Q=3k</text>
+                <text x="${padL + W - 18}" y="102" fill="var(--text-tertiary)" font-size="8.5">5k</text>
+                <!-- Costos Totales CT -->
+                <line x1="${xOf(0).toFixed(1)}" y1="${yOf(CF).toFixed(1)}" x2="${xOf(maxQ).toFixed(1)}" y2="${yOf(CF + CV * maxQ).toFixed(1)}" stroke="var(--accent-red)" stroke-width="2" />
+                <!-- Ingresos Totales IT -->
+                <line x1="${xOf(0).toFixed(1)}" y1="${yOf(0).toFixed(1)}" x2="${xOf(maxQ).toFixed(1)}" y2="${yOf(P * maxQ).toFixed(1)}" stroke="var(--accent-green)" stroke-width="2" />
+                <!-- Punto Q actual -->
+                <line x1="${xCur.toFixed(1)}" y1="${padT}" x2="${xCur.toFixed(1)}" y2="${padT + H}" stroke="var(--accent-blue)" stroke-width="1" stroke-dasharray="2 2" />
+                <circle cx="${xCur.toFixed(1)}" cy="${yIT.toFixed(1)}" r="3.5" fill="var(--accent-green)" />
+                <circle cx="${xCur.toFixed(1)}" cy="${yCT.toFixed(1)}" r="3.5" fill="var(--accent-red)" />
+                <!-- Cruce PE -->
+                ${qpe <= maxQ ? `<circle cx="${xQpe.toFixed(1)}" cy="${yQpe.toFixed(1)}" r="4.5" fill="var(--accent-orange)" stroke="var(--bg-surface)" stroke-width="1.5" /><text x="${Math.min(padL + W - 28, xQpe + 6).toFixed(1)}" y="${Math.max(14, yQpe - 5).toFixed(1)}" fill="var(--accent-orange)" font-size="8.5" font-weight="700">PE</text>` : ''}
+              `;
               if (interacted && simMeta) markCardCompleted(simMeta.cardId, true);
             };
             w.querySelectorAll('input').forEach(i => i.addEventListener('input', () => update(true)));
@@ -3512,6 +3757,157 @@
               const dShare = wacc > 0 ? ((wd * kdi) / wacc) * 100 : 0;
               qEl('bar-d').style.width = `${dShare}%`;
               qEl('bar-s').style.width = `${100 - dShare}%`;
+
+              // SVG Curva en U del WACC (Trade-off escudo fiscal vs dificultad financiera)
+              const padL = 28, padR = 12, padT = 8, padB = 18;
+              const W = 320 - padL - padR, H = 104 - padT - padB;
+              const xOf = d => padL + (d / 0.85) * W;
+              const yOf = r => padT + H - ((Math.min(20, Math.max(5, r)) - 5) / 15) * H;
+              const pts = [];
+              for (let d = 0; d <= 0.85; d += 0.05) {
+                // Penalización no lineal por estrés financiero cuando deuda > 45%
+                const stress = d > 0.45 ? Math.pow((d - 0.45) * 10, 2) * 0.48 : 0;
+                const wCurve = d * (kd * (1 - T) + stress * 0.6) + (1 - d) * (ks + stress);
+                pts.push(`${xOf(d).toFixed(1)},${yOf(wCurve).toFixed(1)}`);
+              }
+              const curStress = wd > 0.45 ? Math.pow((wd - 0.45) * 10, 2) * 0.48 : 0;
+              const curWaccPlot = wd * (kd * (1 - T) + curStress * 0.6) + ws * (ks + curStress);
+              qEl('svg').innerHTML = `
+                <line x1="${padL}" y1="${padT + H}" x2="${padL + W}" y2="${padT + H}" stroke="var(--border-subtle)" stroke-width="1.2" />
+                <text x="${padL}" y="100" fill="var(--text-tertiary)" font-size="8.5">0% Deuda</text>
+                <text x="${padL + W - 40}" y="100" fill="var(--text-tertiary)" font-size="8.5">85% Deuda</text>
+                <polyline points="${pts.join(' ')}" fill="none" stroke="var(--accent-indigo)" stroke-width="2.2" stroke-linecap="round" />
+                <line x1="${xOf(wd).toFixed(1)}" y1="${padT}" x2="${xOf(wd).toFixed(1)}" y2="${padT + H}" stroke="var(--accent-blue)" stroke-width="1.2" stroke-dasharray="2 2" />
+                <circle cx="${xOf(wd).toFixed(1)}" cy="${yOf(curWaccPlot).toFixed(1)}" r="5" fill="var(--accent-blue)" stroke="var(--bg-surface)" stroke-width="2" />
+              `;
+              if (interacted && simMeta) markCardCompleted(simMeta.cardId, true);
+            };
+            w.querySelectorAll('input').forEach(i => i.addEventListener('input', () => update(true)));
+            update(false);
+          }
+
+          /* 4A. SIM T5 FRONTERA EFICIENTE DE MARKOWITZ + CML + CARTERA M */
+          if (type === 'sim-t5-frontier') {
+            const ea = 10.0, sa = 14.0, eb = 20.0, sb = 26.0;
+            const update = (interacted) => {
+              const rho = Number(qInp('rho').value);
+              const rf = Number(qInp('rf').value);
+              const wmPct = Number(qInp('wm').value);
+              const wm = wmPct / 100;
+
+              qEl('val-rho').textContent = rho.toFixed(2);
+              qEl('val-rf').textContent = `${rf.toFixed(1)}%`;
+              qEl('val-wm').textContent = wmPct === 100
+                ? '100% (En Cartera M)'
+                : (wmPct < 100 ? `${wmPct}% M + ${100 - wmPct}% Rf (Presta)` : `${wmPct}% M (Apalancada)`);
+
+              const s11 = sa * sa, s22 = sb * sb, s12 = rho * sa * sb;
+              const det = s11 * s22 - s12 * s12;
+
+              // Cartera de Mínima Varianza Global (MVP)
+              const wMvpA = (s22 - s12) / (s11 + s22 - 2 * s12);
+              const wMvpB = 1 - wMvpA;
+              const eMvp = wMvpA * ea + wMvpB * eb;
+              const sMvp = Math.sqrt(Math.max(0.01, wMvpA * wMvpA * s11 + wMvpB * wMvpB * s22 + 2 * wMvpA * wMvpB * s12));
+
+              // Cartera de Tangencia (Cartera de Mercado M)
+              const ma = ea - rf, mb = eb - rf;
+              const za = (s22 * ma - s12 * mb) / det;
+              const zb = (s11 * mb - s12 * ma) / det;
+              const wMA = za / (za + zb);
+              const wMB = 1 - wMA;
+              const eM = wMA * ea + wMB * eb;
+              const sM = Math.sqrt(Math.max(0.01, wMA * wMA * s11 + wMB * wMB * s22 + 2 * wMA * wMB * s12));
+              const sharpe = (eM - rf) / sM;
+
+              // Cartera del Inversionista sobre la CML
+              const eP = rf + wm * (eM - rf);
+              const sP = wm * sM;
+
+              qEl('m-stats').textContent = `${eM.toFixed(1)}% · σ${sM.toFixed(1)}%`;
+              qEl('sharpe').textContent = sharpe.toFixed(3);
+              qEl('p-stats').textContent = `${eP.toFixed(1)}% · σ${sP.toFixed(1)}%`;
+              qEl('weights-lbl').innerHTML = `<span>En M: <strong>${Math.round(wMA * 100)}%</strong> A · <strong>${Math.round(wMB * 100)}%</strong> B</span><span class="font-semibold text-primary">MVP: σ=${sMvp.toFixed(1)}%</span>`;
+
+              // SVG plano (sigma 0..30%, E(R) 0..24%)
+              const padL = 30, padR = 14, padT = 12, padB = 20;
+              const W = 320 - padL - padR, H = 156 - padT - padB;
+              const maxS = 30, maxR = 24;
+              const xOf = s => padL + (Math.min(maxS, Math.max(0, s)) / maxS) * W;
+              const yOf = r => padT + H - (Math.min(maxR, Math.max(0, r)) / maxR) * H;
+
+              const ptForW = (wA) => {
+                const wB = 1 - wA;
+                const er = wA * ea + wB * eb;
+                const sg = Math.sqrt(Math.max(0.01, wA * wA * s11 + wB * wB * s22 + 2 * wA * wB * s12));
+                return { er, sg };
+              };
+
+              // Rama ineficiente: wA de 1.0 (Activo A) hasta wMvpA
+              const ineffPts = [];
+              for (let i = 0; i <= 24; i++) {
+                const w = 1.0 + (wMvpA - 1.0) * (i / 24);
+                const p = ptForW(w);
+                ineffPts.push(`${xOf(p.sg).toFixed(1)},${yOf(p.er).toFixed(1)}`);
+              }
+
+              // Rama eficiente: wA de wMvpA hasta -0.15 (más allá de Activo B)
+              const effPts = [];
+              for (let i = 0; i <= 32; i++) {
+                const w = wMvpA + (-0.15 - wMvpA) * (i / 32);
+                const p = ptForW(w);
+                effPts.push(`${xOf(p.sg).toFixed(1)},${yOf(p.er).toFixed(1)}`);
+              }
+
+              // Recta CML desde (0, Rf) hasta el borde derecho sigma = 28% (capado a maxR)
+              const cmlEndS = Math.min(28, (maxR - rf) / sharpe);
+              const cmlEndR = rf + sharpe * cmlEndS;
+
+              // Cartera ineficiente de referencia (debajo de la frontera)
+              const inefS = Math.min(24, sM + 5.2);
+              const inefR = Math.max(rf + 1.5, eM - 2.8);
+
+              qEl('svg').innerHTML = `
+                <!-- Ejes -->
+                <line x1="${padL}" y1="${padT + H}" x2="${padL + W}" y2="${padT + H}" stroke="var(--border-subtle)" stroke-width="1.3" />
+                <line x1="${padL}" y1="${padT}" x2="${padL}" y2="${padT + H}" stroke="var(--border-subtle)" stroke-width="1.3" />
+                <text x="2" y="${(padT + 8).toFixed(1)}" fill="var(--text-tertiary)" font-size="8.5">E(R)</text>
+                <text x="4" y="${(yOf(rf) + 3).toFixed(1)}" fill="var(--accent-green)" font-size="8.5" font-weight="700">Rf</text>
+                <text x="${padL + W - 28}" y="152" fill="var(--text-tertiary)" font-size="8.5">Riesgo σ</text>
+
+                <!-- Rama inferior (ineficiente) -->
+                <polyline points="${ineffPts.join(' ')}" fill="none" stroke="var(--text-tertiary)" stroke-width="1.6" stroke-dasharray="3 3" />
+                <!-- Frontera Eficiente de Markowitz -->
+                <polyline points="${effPts.join(' ')}" fill="none" stroke="var(--accent-indigo)" stroke-width="2.7" stroke-linecap="round" />
+
+                <!-- Línea del Mercado de Capitales (CML) -->
+                <line x1="${xOf(0).toFixed(1)}" y1="${yOf(rf).toFixed(1)}" x2="${xOf(cmlEndS).toFixed(1)}" y2="${yOf(cmlEndR).toFixed(1)}" stroke="var(--accent-green)" stroke-width="2.2" />
+
+                <!-- Activos A y B -->
+                <circle cx="${xOf(sa).toFixed(1)}" cy="${yOf(ea).toFixed(1)}" r="3.4" fill="var(--text-secondary)" />
+                <text x="${(xOf(sa) + 5).toFixed(1)}" y="${(yOf(ea) + 8).toFixed(1)}" fill="var(--text-secondary)" font-size="8.5" font-weight="600">A</text>
+                <circle cx="${xOf(sb).toFixed(1)}" cy="${yOf(eb).toFixed(1)}" r="3.4" fill="var(--text-secondary)" />
+                <text x="${(xOf(sb) - 10).toFixed(1)}" y="${(yOf(eb) - 5).toFixed(1)}" fill="var(--text-secondary)" font-size="8.5" font-weight="600">B</text>
+
+                <!-- MVP (Mínima Varianza) -->
+                <circle cx="${xOf(sMvp).toFixed(1)}" cy="${yOf(eMvp).toFixed(1)}" r="4" fill="var(--accent-indigo)" stroke="var(--bg-surface)" stroke-width="1.5" />
+                <text x="${Math.max(padL + 2, xOf(sMvp) - 24).toFixed(1)}" y="${(yOf(eMvp) + 12).toFixed(1)}" fill="var(--accent-indigo)" font-size="8" font-weight="700">MVP</text>
+
+                <!-- Cartera Ineficiente I -->
+                <circle cx="${xOf(inefS).toFixed(1)}" cy="${yOf(inefR).toFixed(1)}" r="4" fill="var(--accent-orange)" />
+                <text x="${(xOf(inefS) + 5).toFixed(1)}" y="${(yOf(inefR) + 3).toFixed(1)}" fill="var(--accent-orange)" font-size="8" font-weight="700">I (inef.)</text>
+
+                <!-- Guías y Punto de Tangencia: Cartera de Mercado M -->
+                <line x1="${xOf(sM).toFixed(1)}" y1="${yOf(eM).toFixed(1)}" x2="${xOf(sM).toFixed(1)}" y2="${padT + H}" stroke="var(--accent-green)" stroke-width="1" stroke-dasharray="2 2" />
+                <circle cx="${xOf(sM).toFixed(1)}" cy="${yOf(eM).toFixed(1)}" r="6" fill="var(--accent-green)" stroke="var(--bg-surface)" stroke-width="2" />
+                <text x="${Math.max(padL + 4, xOf(sM) - 10).toFixed(1)}" y="${Math.max(12, yOf(eM) - 9).toFixed(1)}" fill="var(--accent-green)" font-size="10" font-weight="800">M</text>
+
+                <!-- Cartera P* del Inversionista sobre CML -->
+                ${wmPct !== 100 ? `
+                  <circle cx="${xOf(sP).toFixed(1)}" cy="${yOf(eP).toFixed(1)}" r="5" fill="var(--accent-blue)" stroke="var(--bg-surface)" stroke-width="2" />
+                  <text x="${(xOf(sP) + 6).toFixed(1)}" y="${(yOf(eP) + 4).toFixed(1)}" fill="var(--accent-blue)" font-size="9" font-weight="800">P*</text>
+                ` : ''}
+              `;
               if (interacted && simMeta) markCardCompleted(simMeta.cardId, true);
             };
             w.querySelectorAll('input').forEach(i => i.addEventListener('input', () => update(true)));
@@ -3941,11 +4337,11 @@
 
           return `
             <section class="feed-slide" data-card-id="${card.id}" data-slide-index="${idx}">
-              <article class="feed-card card-surface">
+              <article class="feed-card card-surface" style="border-top: 3px solid ${topicObj.color};">
                 <!-- Cabecera de tarjeta -->
-                <div class="px-3.5 pt-3 pb-2 border-b border-subtle flex items-center justify-between shrink-0 gap-2">
+                <div class="px-3.5 pt-2.5 pb-2 border-b border-subtle flex items-center justify-between shrink-0 gap-2">
                   <div class="flex items-center gap-1.5 min-w-0">
-                    <span class="px-2 py-0.5 rounded-md text-[10.5px] font-bold tracking-wide shrink-0" style="background-color: var(--accent-blue-soft); color: var(--accent-blue);">
+                    <span class="px-2 py-0.5 rounded-md text-[10.5px] font-bold tracking-wide shrink-0" style="background-color: ${topicObj.soft}; color: ${topicObj.color};">
                       ${topicObj.short}
                     </span>
                     <span class="text-[11px] font-semibold text-secondary truncate">${card.badge}</span>
@@ -3986,19 +4382,26 @@
                 </div>
 
                 <!-- Pie de navegación -->
-                <div class="px-3.5 py-2 border-t border-subtle flex items-center justify-between shrink-0 bg-surface">
-                  <span class="text-[11px] text-tertiary truncate pr-2">${topicObj.unit} · ${topicObj.title}</span>
-                  ${!isLast ? `
-                    <button data-next-slide="${idx + 1}" class="next-slide-btn tap-btn inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-semibold bg-subtle text-primary shrink-0">
-                      <span>Siguiente</span>
-                      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
-                    </button>
-                  ` : `
-                    <button data-go-quiz="${card.topic}" class="go-quiz-btn tap-btn inline-flex items-center gap-1 px-3.5 py-1.5 rounded-full text-xs font-semibold text-white shrink-0" style="background-color: var(--accent-blue);">
-                      <span>Practicar Tema</span>
-                      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
-                    </button>
-                  `}
+                <div class="px-3.5 py-2 border-t border-subtle flex items-center justify-between gap-2 shrink-0 bg-surface">
+                  <span class="text-[11px] text-tertiary truncate pr-1">${topicObj.unit} · ${topicObj.title}</span>
+                  <div class="flex items-center gap-1.5 shrink-0">
+                    ${idx > 0 ? `
+                      <button data-prev-slide="${idx - 1}" aria-label="Tarjeta anterior" class="prev-slide-btn tap-btn w-7 h-7 rounded-full flex items-center justify-center bg-subtle text-secondary">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"></polyline></svg>
+                      </button>
+                    ` : ''}
+                    ${!isLast ? `
+                      <button data-next-slide="${idx + 1}" class="next-slide-btn tap-btn inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-semibold bg-subtle text-primary">
+                        <span>Siguiente</span>
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                      </button>
+                    ` : `
+                      <button data-go-quiz="${card.topic}" class="go-quiz-btn tap-btn inline-flex items-center gap-1 px-3.5 py-1.5 rounded-full text-xs font-semibold text-white" style="background-color: var(--accent-blue);">
+                        <span>Practicar Tema</span>
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                      </button>
+                    `}
+                  </div>
                 </div>
               </article>
             </section>
@@ -4008,6 +4411,7 @@
         /* Compatible con WebKit antiguo y moderno (iOS 14..26.7.3+) */
         feedContainer.scrollTop = 0;
 
+        updateLearnProgressBar();
         bindFeedInteractions();
         setupFeedObserver();
       }
@@ -4317,7 +4721,15 @@
         // 7. Simuladores en el Feed
         initSimulatorsInScope(feedContainer);
 
-        // Siguiente slide
+        // Anterior y Siguiente slide
+        feedContainer.querySelectorAll('.prev-slide-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const prevIdx = Number(btn.dataset.prevSlide);
+            const target = feedContainer.querySelector(`[data-slide-index="${prevIdx}"]`);
+            if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          });
+        });
+
         feedContainer.querySelectorAll('.next-slide-btn').forEach((btn) => {
           btn.addEventListener('click', () => {
             const nextIdx = Number(btn.dataset.nextSlide);
@@ -4383,12 +4795,12 @@
         viewLab.innerHTML = `
           <div class="flex flex-col gap-3 animate-reveal">
             <div class="ios-segmented" id="lab-mode-seg">
-              <button class="ios-seg-btn ${currentLabMode === 'sims' ? 'active' : ''}" data-lmode="sims">⚡ 9 Simuladores en Vivo</button>
+              <button class="ios-seg-btn ${currentLabMode === 'sims' ? 'active' : ''}" data-lmode="sims">⚡ 10 Simuladores en Vivo</button>
               <button class="ios-seg-btn ${currentLabMode === 'formulas' ? 'active' : ''}" data-lmode="formulas">∑ Formulario EC8131</button>
             </div>
 
             ${currentLabMode === 'sims' ? `
-              <!-- Selector horizontal de los 9 laboratorios -->
+              <!-- Selector horizontal de los 10 laboratorios -->
               <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
                 ${SIM_CATALOG.map(s => {
                   const active = s.id === currentLabSimId;

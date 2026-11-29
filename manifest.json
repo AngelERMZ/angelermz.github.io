@@ -2,7 +2,7 @@
   "name": "FinCen — Finanzas II · FACES UC",
   "short_name": "FinCen",
   "description": "Plataforma interactiva de Finanzas Corporativas (EC8131 · Temas 2 al 9) para Economía — Universidad de Carabobo.",
-  "start_url": "./fincen_finanzas_ii.html",
+  "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait-primary",

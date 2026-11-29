@@ -1,7 +1,7 @@
-const CACHE_NAME = 'fincen-ec8131-v2';
+const CACHE_NAME = 'fincen-ec8131-v3';
 const ASSETS = [
   './',
-  './fincen_finanzas_ii.html',
+  './index.html',
   './manifest.json'
 ];
 
