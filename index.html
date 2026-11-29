@@ -16,28 +16,48 @@
   <link rel="apple-touch-icon" id="apple-touch-icon-link" href="" />
   <title>FinCen — Cuaderno Interactivo de Finanzas II · FACES UC</title>
 
+  <!-- Detección estricta de iOS 26+ / macOS 26 Tahoe+ (Liquid Glass) antes del primer pintado -->
+  <script>
+    (function () {
+      var ua = navigator.userAgent || '';
+      var isApple = /iPhone|iPad|iPod|Macintosh/.test(ua);
+      var osMatch = ua.match(/(?:iPhone|CPU|iPad) OS (\d+)[_\.]/);
+      var verMatch = ua.match(/Version\/(\d+)\./);
+      var major = 0;
+      if (osMatch) {
+        major = parseInt(osMatch[1], 10);
+      } else if (isApple && verMatch && /Safari/.test(ua) && !/Chrome|CriOS|FxiOS|EdgiOS/.test(ua)) {
+        major = parseInt(verMatch[1], 10);
+      }
+      var isLiquidGlass = major >= 26;
+      if (isLiquidGlass) {
+        document.documentElement.classList.add('ios-liquid-glass');
+      }
+      window.__FINCEN_OS__ = { major: major, isLiquidGlass: isLiquidGlass };
+    })();
+  </script>
+
   <style>
     /* ============================================================
-       1. DESIGN SYSTEM EDITORIAL (ESTÉTICA SUBSTACK + iOS PWA)
-       Cero dependencias externas · 100% Offline-ready
+       1. DESIGN SYSTEM EDITORIAL (SUBSTACK + ADAPTATIVO iOS)
        ============================================================ */
     :root {
-      --font-serif: "New York", "Iowan Old Style", "Palatino Linotype", Georgia, "Times New Roman", serif;
-      --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-serif: "New York", "Iowan Old Style", "Charter", "Palatino Linotype", Georgia, serif;
+      --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       --font-math: "STIX Two Math", "Cambria Math", Georgia, "Times New Roman", serif;
 
       --bg-app: #FAF8F5;
       --bg-surface: #FFFFFF;
-      --bg-subtle: #F2EFE9;
-      --bg-glass: rgba(250, 248, 245, 0.9);
-      --text-primary: #18181B;
-      --text-secondary: #52525B;
-      --text-tertiary: #71717A;
-      --border-subtle: #E5E1D8;
-      --border-strong: #D4CFC4;
+      --bg-subtle: #F1EEE8;
+      --bg-glass: rgba(250, 248, 245, 0.88);
+      --text-primary: #1C1B19;
+      --text-secondary: #57544F;
+      --text-tertiary: #7D7972;
+      --border-subtle: #E6E2D9;
+      --border-strong: #D4CEC2;
 
-      --accent-editorial: #D95D24;
-      --accent-editorial-soft: rgba(217, 93, 36, 0.11);
+      --accent-editorial: #E05A1E;
+      --accent-editorial-soft: rgba(224, 90, 30, 0.11);
       --accent-blue: #1D4ED8;
       --accent-blue-soft: rgba(29, 78, 216, 0.10);
       --accent-indigo: #4338CA;
@@ -51,27 +71,28 @@
       --accent-purple: #7E22CE;
       --accent-purple-soft: rgba(126, 34, 206, 0.10);
 
-      --math-bg: #F6F4EF;
-      --math-border: #DFDBD0;
-      --shadow-card: 0 1px 3px rgba(24, 24, 27, 0.05), 0 6px 20px rgba(24, 24, 27, 0.03);
-      --slider-track: #DDD8CE;
+      --math-bg: #F5F2EB;
+      --math-border: #DFDAD0;
+      --shadow-card: 0 1px 3px rgba(24, 24, 27, 0.04), 0 4px 16px rgba(24, 24, 27, 0.03);
+      --slider-track: #DDD7CB;
       --safe-top: env(safe-area-inset-top, 0px);
       --safe-bottom: env(safe-area-inset-bottom, 0px);
     }
 
+    /* Oscuro cálido estilo Substack (obsidiana-carbón suave para lectura nocturna) */
     html.dark {
-      --bg-app: #111113;
-      --bg-surface: #19191D;
-      --bg-subtle: #232328;
-      --bg-glass: rgba(17, 17, 19, 0.9);
-      --text-primary: #F4F4F5;
-      --text-secondary: #B4B4BC;
-      --text-tertiary: #84848E;
-      --border-subtle: #2B2B31;
-      --border-strong: #3C3C44;
+      --bg-app: #151412;
+      --bg-surface: #1D1C19;
+      --bg-subtle: #272521;
+      --bg-glass: rgba(21, 20, 18, 0.88);
+      --text-primary: #EDEBE6;
+      --text-secondary: #AEAAA2;
+      --text-tertiary: #7C7870;
+      --border-subtle: #2C2A25;
+      --border-strong: #3E3B34;
 
-      --accent-editorial: #F97316;
-      --accent-editorial-soft: rgba(249, 115, 22, 0.16);
+      --accent-editorial: #FF6719;
+      --accent-editorial-soft: rgba(255, 103, 25, 0.17);
       --accent-blue: #60A5FA;
       --accent-blue-soft: rgba(96, 165, 250, 0.16);
       --accent-indigo: #818CF8;
@@ -85,10 +106,10 @@
       --accent-purple: #C084FC;
       --accent-purple-soft: rgba(192, 132, 252, 0.17);
 
-      --math-bg: #1F1F24;
-      --math-border: #32323A;
-      --shadow-card: 0 2px 12px rgba(0, 0, 0, 0.35);
-      --slider-track: #3A3A42;
+      --math-bg: #1F1E1B;
+      --math-border: #33302A;
+      --shadow-card: 0 2px 14px rgba(0, 0, 0, 0.32);
+      --slider-track: #3B3832;
     }
 
     *, *::before, *::after {
@@ -109,19 +130,12 @@
       -webkit-text-size-adjust: 100%;
     }
 
-    button, input, select {
-      font-family: inherit;
-      touch-action: manipulation;
-    }
-
-    h1, h2, h3, h4, p, ul, ol, li {
-      margin: 0;
-      padding: 0;
-    }
+    button, input, select { font-family: inherit; touch-action: manipulation; }
+    h1, h2, h3, h4, p, ul, ol, li { margin: 0; padding: 0; }
     ul, ol { list-style: none; }
 
     /* ============================================================
-       2. LAYOUT EDITORIAL RESPONSIVO (DESKTOP & iOS APP)
+       2. LAYOUT EDITORIAL + BARRA CLÁSICA VS. iOS 26+ LIQUID GLASS
        ============================================================ */
     #app-shell {
       min-height: 100vh;
@@ -137,60 +151,44 @@
       top: 0;
       z-index: 40;
       background-color: var(--bg-glass);
-      -webkit-backdrop-filter: saturate(180%) blur(18px);
-      backdrop-filter: saturate(180%) blur(18px);
+      -webkit-backdrop-filter: saturate(160%) blur(14px);
+      backdrop-filter: saturate(160%) blur(14px);
       border-bottom: 1px solid var(--border-subtle);
-      padding-top: max(8px, var(--safe-top));
+      padding-top: max(6px, var(--safe-top));
     }
 
     .masthead-inner {
-      max-width: 960px;
+      max-width: 880px;
       margin: 0 auto;
       padding: 8px 16px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: 10px;
     }
 
     .brand-monogram {
       width: 34px;
       height: 34px;
-      border-radius: 9px;
-      background-color: #18181B;
-      color: #FAF8F5;
+      border-radius: 50%;
+      background-color: var(--bg-subtle);
+      color: var(--accent-editorial);
       font-family: var(--font-serif);
-      font-weight: 700;
-      font-size: 16px;
+      font-weight: 800;
+      font-size: 14px;
       display: flex;
       align-items: center;
       justify-content: center;
-      position: relative;
       flex-shrink: 0;
-      border: 1px solid rgba(255, 255, 255, 0.12);
+      border: 1px solid var(--border-subtle);
     }
 
-    .brand-monogram::after {
-      content: "";
-      position: absolute;
-      bottom: 4px;
-      left: 7px;
-      right: 7px;
-      height: 2.5px;
-      border-radius: 2px;
-      background-color: var(--accent-editorial);
-    }
-
-    .desktop-nav {
-      display: none;
-      align-items: center;
-      gap: 4px;
-    }
-
+    .desktop-nav { display: none; align-items: center; gap: 4px; }
     @media (min-width: 720px) {
       .desktop-nav { display: flex; }
       #bottom-nav { display: none !important; }
-      .main-scroll { padding-bottom: 56px !important; }
+      #article-float-bar { display: none !important; }
+      .main-scroll { padding-bottom: 64px !important; }
     }
 
     .desk-nav-btn {
@@ -199,8 +197,8 @@
       color: var(--text-secondary);
       font-size: 13.5px;
       font-weight: 600;
-      padding: 7px 12px;
-      border-radius: 9px;
+      padding: 7px 13px;
+      border-radius: 9999px;
       cursor: pointer;
       transition: all 0.16s ease;
     }
@@ -208,18 +206,37 @@
     .desk-nav-btn.active {
       background-color: var(--bg-surface);
       color: var(--text-primary);
-      box-shadow: 0 1px 3px rgba(0,0,0,0.08);
       border: 1px solid var(--border-subtle);
     }
 
     .main-scroll {
       flex: 1;
       width: 100%;
-      max-width: 740px;
+      max-width: 680px;
       margin: 0 auto;
-      padding: 18px 16px calc(86px + var(--safe-bottom)) 16px;
+      padding: 12px 16px calc(92px + var(--safe-bottom)) 16px;
     }
 
+    /* Botones UI estándar (iOS < 26 / navegadores clásicos) */
+    .ui-pill {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      border-radius: 9999px;
+    }
+    .ui-circle {
+      width: 34px;
+      height: 34px;
+      border-radius: 9999px;
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Barra inferior clásica (iOS < 26 y navegadores no Tahoe) */
     #bottom-nav {
       position: fixed;
       bottom: 0;
@@ -227,76 +244,246 @@
       right: 0;
       z-index: 40;
       background-color: var(--bg-glass);
-      -webkit-backdrop-filter: saturate(180%) blur(20px);
-      backdrop-filter: saturate(180%) blur(20px);
+      -webkit-backdrop-filter: saturate(160%) blur(16px);
+      backdrop-filter: saturate(160%) blur(16px);
       border-top: 1px solid var(--border-subtle);
-      padding: 6px 8px max(8px, var(--safe-bottom)) 8px;
+      padding: 6px 10px max(8px, var(--safe-bottom)) 10px;
+    }
+
+    .tab-btn {
+      border-radius: 9999px;
+      padding: 5px 4px;
+      color: var(--text-secondary);
     }
 
     /* ============================================================
-       3. TIPOGRAFÍA DE ENSAYO SUBSTACK & COMPONENTES EDITORIALES
+       2B. POLISH EXCLUSIVO iOS 26+ / TAHOE (html.ios-liquid-glass)
+       Solo se activa si el detector confirma iOS/macOS 26 o superior
+       ============================================================ */
+    html.ios-liquid-glass #masthead {
+      background: transparent;
+      border-bottom-color: transparent;
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+
+    html.ios-liquid-glass .ui-pill,
+    html.ios-liquid-glass .ui-circle {
+      background: rgba(255, 255, 255, 0.56);
+      border: 1px solid rgba(255, 255, 255, 0.72);
+      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+      -webkit-backdrop-filter: saturate(200%) blur(24px);
+      backdrop-filter: saturate(200%) blur(24px);
+      color: var(--text-primary);
+    }
+
+    html.dark.ios-liquid-glass .ui-pill,
+    html.dark.ios-liquid-glass .ui-circle {
+      background: rgba(38, 36, 33, 0.58);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+      color: var(--text-primary);
+    }
+
+    html.ios-liquid-glass #bottom-nav {
+      bottom: max(10px, var(--safe-bottom));
+      left: 14px;
+      right: 14px;
+      border-radius: 9999px;
+      border: 1px solid rgba(255, 255, 255, 0.74);
+      background: rgba(255, 255, 255, 0.62);
+      box-shadow: 0 12px 34px rgba(0, 0, 0, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.88);
+      -webkit-backdrop-filter: saturate(210%) blur(28px);
+      backdrop-filter: saturate(210%) blur(28px);
+      padding: 5px 6px;
+    }
+
+    html.dark.ios-liquid-glass #bottom-nav {
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(34, 33, 30, 0.64);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.52), inset 0 1px 0 rgba(255, 255, 255, 0.17);
+    }
+
+    html.ios-liquid-glass .tab-btn.is-active {
+      background: rgba(24, 24, 27, 0.08);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6);
+    }
+    html.dark.ios-liquid-glass .tab-btn.is-active {
+      background: rgba(255, 255, 255, 0.13);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
+    }
+
+    /* Cápsula flotante de lectura estilo Screenshot 1 */
+    #article-float-bar {
+      position: fixed;
+      bottom: calc(68px + var(--safe-bottom));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 38;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 5px 10px;
+      border-radius: 9999px;
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.12);
+    }
+
+    html.ios-liquid-glass #article-float-bar {
+      bottom: calc(74px + var(--safe-bottom));
+      background: rgba(255, 255, 255, 0.58);
+      border: 1px solid rgba(255, 255, 255, 0.75);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+      -webkit-backdrop-filter: saturate(200%) blur(26px);
+      backdrop-filter: saturate(200%) blur(26px);
+    }
+
+    html.dark.ios-liquid-glass #article-float-bar {
+      background: rgba(34, 33, 30, 0.62);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+    }
+
+    html.ios-liquid-glass .main-scroll {
+      padding-bottom: calc(130px + var(--safe-bottom));
+    }
+
+    /* ============================================================
+       3. HOME SUBSTACK: TOPIC STORIES ROW & EDITORIAL FEED
+       ============================================================ */
+    .stories-row {
+      display: flex;
+      gap: 12px;
+      overflow-x: auto;
+      padding: 6px 2px 14px 2px;
+      border-bottom: 1px solid var(--border-subtle);
+      margin-bottom: 4px;
+    }
+
+    .story-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      width: 68px;
+      flex-shrink: 0;
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      padding: 0;
+    }
+
+    .story-tile {
+      position: relative;
+      width: 60px;
+      height: 60px;
+      border-radius: 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+      transition: transform 0.14s ease;
+    }
+
+    .story-btn:active .story-tile { transform: scale(0.95); }
+
+    .story-dot {
+      position: absolute;
+      top: -3px;
+      right: -3px;
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background-color: var(--accent-editorial);
+      border: 2px solid var(--bg-app);
+    }
+
+    .story-label {
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      text-align: center;
+      line-height: 1.2;
+      max-width: 68px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .feed-post {
+      padding: 18px 2px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .feed-post:last-child { border-bottom: none; }
+
+    /* ============================================================
+       4. LECTURA NATURAL ESTILO SUBSTACK (SIN CAJAS RÍGIDAS)
        ============================================================ */
     .serif-title {
       font-family: var(--font-serif);
-      letter-spacing: -0.022em;
-      line-height: 1.18;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
       color: var(--text-primary);
     }
 
-    .article-shell {
-      background-color: var(--bg-surface);
-      border: 1px solid var(--border-subtle);
-      border-radius: 20px;
-      box-shadow: var(--shadow-card);
-      overflow: hidden;
-    }
-
-    .article-body {
-      padding: 22px 20px 26px 20px;
+    .article-headline {
+      font-family: var(--font-sans);
+      font-size: 27px;
+      font-weight: 800;
+      letter-spacing: -0.026em;
+      line-height: 1.15;
+      color: var(--text-primary);
     }
 
     @media (min-width: 640px) {
-      .article-body { padding: 32px 38px 36px 38px; }
+      .article-headline { font-size: 32px; }
+    }
+
+    .article-prose {
+      font-family: var(--font-serif);
     }
 
     .article-prose p {
-      font-size: 16px;
-      line-height: 1.7;
+      font-family: var(--font-serif);
+      font-size: 17.5px;
+      line-height: 1.72;
       color: var(--text-primary);
-      margin-bottom: 14px;
+      margin-bottom: 17px;
     }
 
     .article-prose h3 {
-      font-family: var(--font-serif);
-      font-size: 21px;
-      font-weight: 700;
+      font-family: var(--font-sans);
+      font-size: 20px;
+      font-weight: 750;
       color: var(--text-primary);
-      margin: 28px 0 10px 0;
-      padding-top: 18px;
-      border-top: 1px solid var(--border-subtle);
-      letter-spacing: -0.015em;
-      line-height: 1.25;
+      margin: 34px 0 12px 0;
+      letter-spacing: -0.018em;
+      line-height: 1.26;
     }
 
     .article-prose h3.no-rule {
-      margin-top: 6px;
-      padding-top: 0;
-      border-top: none;
+      margin-top: 8px;
     }
 
     .article-prose ul.bullet-list {
-      margin: 10px 0 16px 0;
+      margin: 12px 0 20px 0;
       display: flex;
       flex-direction: column;
-      gap: 9px;
+      gap: 11px;
     }
 
     .article-prose ul.bullet-list li {
       position: relative;
-      padding-left: 18px;
-      font-size: 15.2px;
-      line-height: 1.62;
-      color: var(--text-secondary);
+      padding-left: 20px;
+      font-family: var(--font-serif);
+      font-size: 16.8px;
+      line-height: 1.66;
+      color: var(--text-primary);
     }
 
     .article-prose ul.bullet-list li::before {
@@ -308,17 +495,14 @@
       font-weight: 700;
     }
 
-    .article-prose ul.bullet-list li strong {
-      color: var(--text-primary);
-    }
-
-    /* Callouts editoriales estilo Substack */
+    /* Callouts y Tablas dentro de la lectura */
     .callout {
-      margin: 16px 0 18px 0;
-      padding: 14px 16px;
+      margin: 20px 0 22px 0;
+      padding: 15px 17px;
       border-radius: 12px;
       background-color: var(--bg-subtle);
-      border-left: 3.5px solid var(--accent-editorial);
+      border-left: 3px solid var(--accent-editorial);
+      font-family: var(--font-sans);
       font-size: 14.5px;
       line-height: 1.6;
       color: var(--text-secondary);
@@ -339,14 +523,14 @@
     .callout.green .callout-label { color: var(--accent-green); }
     .callout.orange .callout-label { color: var(--accent-orange); }
 
-    /* Tablas financieras limpias y responsivas */
     .table-wrap {
-      margin: 16px 0 18px 0;
+      margin: 18px 0 22px 0;
       border: 1px solid var(--border-subtle);
       border-radius: 14px;
       overflow-x: auto;
       -webkit-overflow-scrolling: touch;
       background-color: var(--bg-surface);
+      font-family: var(--font-sans);
     }
 
     .fin-table {
@@ -364,7 +548,7 @@
       text-align: left;
       padding: 10px 12px;
       border-bottom: 1px solid var(--border-subtle);
-      font-size: 12px;
+      font-size: 11.5px;
       text-transform: uppercase;
       letter-spacing: 0.03em;
     }
@@ -384,10 +568,10 @@
     }
 
     /* ============================================================
-       4. TIPOGRAFÍA MATEMÁTICA (FRACCIONES, RAÍCES, LEYENDAS)
+       5. TIPOGRAFÍA MATEMÁTICA (FRACCIONES, RAÍCES, LEYENDAS)
        ============================================================ */
     .math-box {
-      margin: 16px 0;
+      margin: 18px 0 20px 0;
       background-color: var(--math-bg);
       border: 1px solid var(--math-border);
       border-left: 3.5px solid var(--accent-blue);
@@ -395,7 +579,7 @@
       padding: 15px 16px;
       text-align: center;
       font-family: var(--font-math);
-      font-size: 1.1rem;
+      font-size: 1.12rem;
       font-weight: 500;
       line-height: 1.6;
       color: var(--text-primary);
@@ -409,22 +593,9 @@
       font-weight: 600;
     }
 
-    .eq-stack {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .eq-row {
-      display: block;
-      width: 100%;
-    }
-
-    .eq-row + .eq-row {
-      border-top: 1px dashed var(--border-strong);
-      padding-top: 9px;
-    }
+    .eq-stack { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+    .eq-row { display: block; width: 100%; }
+    .eq-row + .eq-row { border-top: 1px dashed var(--border-strong); padding-top: 9px; }
 
     .frac {
       display: inline-flex;
@@ -435,39 +606,12 @@
       font-size: 0.94em;
       line-height: 1.25;
     }
+    .frac-num { border-bottom: 1.5px solid var(--text-primary); padding: 0 7px 3px 7px; white-space: nowrap; }
+    .frac-den { padding: 3px 7px 0 7px; white-space: nowrap; }
 
-    .frac-num {
-      border-bottom: 1.5px solid var(--text-primary);
-      padding: 0 7px 3px 7px;
-      white-space: nowrap;
-    }
-
-    .frac-den {
-      padding: 3px 7px 0 7px;
-      white-space: nowrap;
-    }
-
-    .sqrt {
-      display: inline-flex;
-      align-items: stretch;
-      vertical-align: middle;
-      margin: 0 3px;
-    }
-
-    .sqrt-rad {
-      font-size: 1.28em;
-      line-height: 1;
-      padding-right: 1px;
-      display: inline-flex;
-      align-items: center;
-    }
-
-    .sqrt-body {
-      border-top: 1.6px solid var(--text-primary);
-      padding: 3px 6px 0 4px;
-      display: inline-block;
-      white-space: nowrap;
-    }
+    .sqrt { display: inline-flex; align-items: stretch; vertical-align: middle; margin: 0 3px; }
+    .sqrt-rad { font-size: 1.28em; line-height: 1; padding-right: 1px; display: inline-flex; align-items: center; }
+    .sqrt-body { border-top: 1.6px solid var(--text-primary); padding: 3px 6px 0 4px; display: inline-block; white-space: nowrap; }
 
     .var-chips {
       display: flex;
@@ -491,22 +635,24 @@
     }
 
     /* ============================================================
-       5. CONTROLES INTERACTIVOS (SIMULADORES, FLASHCARDS, TABS)
+       6. CONTROLES INTERACTIVOS (SIMULADORES, FLASHCARDS, TABS)
        ============================================================ */
     .embed-lab {
-      margin: 20px 0;
-      padding: 16px;
-      border-radius: 16px;
-      background-color: var(--bg-app);
-      border: 1px solid var(--border-strong);
-    }
-
-    .embed-check {
-      margin: 20px 0;
+      margin: 24px 0;
       padding: 16px;
       border-radius: 16px;
       background-color: var(--bg-subtle);
       border: 1px solid var(--border-subtle);
+      font-family: var(--font-sans);
+    }
+
+    .embed-check {
+      margin: 22px 0;
+      padding: 16px;
+      border-radius: 16px;
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-subtle);
+      font-family: var(--font-sans);
     }
 
     .card-surface {
@@ -570,11 +716,7 @@
       box-shadow: 0 2px 6px rgba(0, 0, 0, 0.22);
       transition: transform 0.12s ease;
     }
-
-    input[type="range"].ios-slider::-webkit-slider-thumb:active {
-      transform: scale(1.14);
-    }
-
+    input[type="range"].ios-slider::-webkit-slider-thumb:active { transform: scale(1.14); }
     input[type="range"].ios-slider::-moz-range-thumb {
       width: 22px;
       height: 22px;
@@ -584,61 +726,15 @@
       box-shadow: 0 2px 6px rgba(0, 0, 0, 0.22);
     }
 
-    /* Flashcards 3D Safari/WebKit */
-    .flashcard-scene {
-      perspective: 1100px;
-      -webkit-perspective: 1100px;
-      height: 270px;
-      width: 100%;
-      cursor: pointer;
-    }
+    .flashcard-scene { perspective: 1100px; -webkit-perspective: 1100px; height: 270px; width: 100%; cursor: pointer; }
+    .flashcard-inner { position: relative; width: 100%; height: 100%; transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1); transform-style: preserve-3d; -webkit-transform-style: preserve-3d; }
+    .flashcard-inner.is-flipped { transform: rotateY(180deg); -webkit-transform: rotateY(180deg); }
+    .flashcard-face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; border-radius: 20px; padding: 22px; display: flex; flex-direction: column; justify-content: space-between; }
+    .flashcard-back { transform: rotateY(180deg); -webkit-transform: rotateY(180deg); }
 
-    .flashcard-inner {
-      position: relative;
-      width: 100%;
-      height: 100%;
-      transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
-      transform-style: preserve-3d;
-      -webkit-transform-style: preserve-3d;
-    }
+    #read-progress-track { height: 2.5px; width: 100%; background: transparent; position: relative; }
+    #read-progress-fill { height: 100%; width: 0%; background-color: var(--accent-editorial); transition: width 0.1s linear; }
 
-    .flashcard-inner.is-flipped {
-      transform: rotateY(180deg);
-      -webkit-transform: rotateY(180deg);
-    }
-
-    .flashcard-face {
-      position: absolute;
-      inset: 0;
-      backface-visibility: hidden;
-      -webkit-backface-visibility: hidden;
-      border-radius: 20px;
-      padding: 22px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-    }
-
-    .flashcard-back {
-      transform: rotateY(180deg);
-      -webkit-transform: rotateY(180deg);
-    }
-
-    /* Barra de lectura superior del capítulo */
-    #read-progress-track {
-      height: 2.5px;
-      width: 100%;
-      background: transparent;
-      position: relative;
-    }
-    #read-progress-fill {
-      height: 100%;
-      width: 0%;
-      background-color: var(--accent-editorial);
-      transition: width 0.1s linear;
-    }
-
-    /* Toast discreto */
     #toast-pill {
       position: fixed;
       top: calc(var(--safe-top) + 60px);
@@ -650,41 +746,22 @@
       transition: all 0.24s ease;
       white-space: nowrap;
     }
-    #toast-pill.show {
-      opacity: 1;
-      transform: translateX(-50%) translateY(0);
-    }
+    #toast-pill.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
-    .tap-btn {
-      border: none;
-      background: none;
-      cursor: pointer;
-      transition: transform 0.12s ease, background-color 0.16s ease, border-color 0.16s ease;
-    }
-    .tap-btn:active { transform: scale(0.98); }
+    .tap-btn { border: none; background: none; cursor: pointer; transition: transform 0.12s ease, background-color 0.16s ease, border-color 0.16s ease; }
+    .tap-btn:active { transform: scale(0.97); }
 
-    @keyframes fadeSlideUp {
-      from { opacity: 0; transform: translateY(6px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
+    @keyframes fadeSlideUp { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
     .animate-reveal { animation: fadeSlideUp 0.22s ease forwards; }
 
-    /* Utilidades esenciales */
+    /* Utilidades */
     .hidden { display: none !important; }
-    .block { display: block; }
-    .inline-block { display: inline-block; }
-    .flex { display: flex; }
-    .inline-flex { display: inline-flex; }
-    .flex-col { flex-direction: column; }
-    .flex-wrap { flex-wrap: wrap; }
-    .flex-1 { flex: 1 1 0%; }
-    .shrink-0 { flex-shrink: 0; }
-    .min-w-0 { min-width: 0; }
-    .items-center { align-items: center; }
-    .items-start { align-items: flex-start; }
-    .items-end { align-items: flex-end; }
-    .justify-center { justify-content: center; }
-    .justify-between { justify-content: space-between; }
+    .block { display: block; } .inline-block { display: inline-block; }
+    .flex { display: flex; } .inline-flex { display: inline-flex; }
+    .flex-col { flex-direction: column; } .flex-wrap { flex-wrap: wrap; }
+    .flex-1 { flex: 1 1 0%; } .shrink-0 { flex-shrink: 0; } .min-w-0 { min-width: 0; }
+    .items-center { align-items: center; } .items-start { align-items: flex-start; } .items-end { align-items: flex-end; }
+    .justify-center { justify-content: center; } .justify-between { justify-content: space-between; }
     .grid { display: grid; }
     .grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -692,39 +769,33 @@
     .gap-0\.5 { gap: 2px; } .gap-1 { gap: 4px; } .gap-1\.5 { gap: 6px; } .gap-2 { gap: 8px; }
     .gap-2\.5 { gap: 10px; } .gap-3 { gap: 12px; } .gap-3\.5 { gap: 14px; } .gap-4 { gap: 16px; }
     .w-full { width: 100%; } .h-full { height: 100%; } .w-8 { width: 32px; } .h-8 { height: 32px; }
-    .w-4 { width: 16px; } .h-4 { height: 16px; }
-    .w-2 { width: 8px; } .h-2 { height: 8px; }
+    .w-7 { width: 28px; } .h-7 { height: 28px; }
+    .w-4 { width: 16px; } .h-4 { height: 16px; } .w-2 { width: 8px; } .h-2 { height: 8px; }
     .w-20 { width: 80px; } .h-20 { height: 80px; }
     .h-1\.5 { height: 6px; } .h-2\.5 { height: 10px; }
     .mx-auto { margin-left: auto; margin-right: auto; }
     .p-2 { padding: 8px; } .p-2\.5 { padding: 10px; } .p-3 { padding: 12px; }
     .p-3\.5 { padding: 14px; } .p-4 { padding: 16px; } .p-5 { padding: 20px; }
     .px-1 { padding-left: 4px; padding-right: 4px; } .px-2 { padding-left: 8px; padding-right: 8px; }
-    .px-2\.5 { padding-left: 10px; padding-right: 10px; }
-    .px-3 { padding-left: 12px; padding-right: 12px; }
-    .px-3\.5 { padding-left: 14px; padding-right: 14px; }
-    .px-4 { padding-left: 16px; padding-right: 16px; }
+    .px-2\.5 { padding-left: 10px; padding-right: 10px; } .px-3 { padding-left: 12px; padding-right: 12px; }
+    .px-3\.5 { padding-left: 14px; padding-right: 14px; } .px-4 { padding-left: 16px; padding-right: 16px; }
     .px-5 { padding-left: 20px; padding-right: 20px; }
-    .py-0\.5 { padding-top: 2px; padding-bottom: 2px; }
-    .py-1 { padding-top: 4px; padding-bottom: 4px; }
-    .py-1\.5 { padding-top: 6px; padding-bottom: 6px; }
-    .py-2 { padding-top: 8px; padding-bottom: 8px; }
-    .py-2\.5 { padding-top: 10px; padding-bottom: 10px; }
-    .py-3 { padding-top: 12px; padding-bottom: 12px; }
-    .py-3\.5 { padding-top: 14px; padding-bottom: 14px; }
-    .py-4 { padding-top: 16px; padding-bottom: 16px; }
-    .pt-2 { padding-top: 8px; } .pt-4 { padding-top: 16px; } .pb-4 { padding-bottom: 16px; }
+    .py-0\.5 { padding-top: 2px; padding-bottom: 2px; } .py-1 { padding-top: 4px; padding-bottom: 4px; }
+    .py-1\.5 { padding-top: 6px; padding-bottom: 6px; } .py-2 { padding-top: 8px; padding-bottom: 8px; }
+    .py-2\.5 { padding-top: 10px; padding-bottom: 10px; } .py-3 { padding-top: 12px; padding-bottom: 12px; }
+    .py-3\.5 { padding-top: 14px; padding-bottom: 14px; } .py-4 { padding-top: 16px; padding-bottom: 16px; }
+    .pt-2 { padding-top: 8px; } .pt-3 { padding-top: 12px; } .pt-4 { padding-top: 16px; } .pt-5 { padding-top: 20px; } .pb-3 { padding-bottom: 12px; } .pb-4 { padding-bottom: 16px; } .pb-5 { padding-bottom: 20px; }
     .mt-0\.5 { margin-top: 2px; } .mt-1 { margin-top: 4px; } .mt-1\.5 { margin-top: 6px; }
     .mt-2 { margin-top: 8px; } .mt-2\.5 { margin-top: 10px; } .mt-3 { margin-top: 12px; }
     .mt-3\.5 { margin-top: 14px; } .mt-4 { margin-top: 16px; } .mt-5 { margin-top: 20px; }
     .mb-1 { margin-bottom: 4px; } .mb-1\.5 { margin-bottom: 6px; }
-    .mb-2 { margin-bottom: 8px; } .mb-2\.5 { margin-bottom: 10px; } .mb-3 { margin-bottom: 12px; } .mb-4 { margin-bottom: 16px; } .mb-5 { margin-bottom: 20px; }
+    .mb-2 { margin-bottom: 8px; } .mb-2\.5 { margin-bottom: 10px; } .mb-3 { margin-bottom: 12px; } .mb-4 { margin-bottom: 16px; } .mb-5 { margin-bottom: 20px; } .mb-6 { margin-bottom: 24px; }
     .my-auto { margin-top: auto; margin-bottom: auto; }
     .text-left { text-align: left; } .text-center { text-align: center; } .text-right { text-align: right; }
     .font-medium { font-weight: 500; } .font-semibold { font-weight: 600; }
     .font-bold { font-weight: 700; } .font-extrabold { font-weight: 800; }
     .uppercase { text-transform: uppercase; }
-    .tracking-wide { letter-spacing: 0.04em; } .tracking-wider { letter-spacing: 0.06em; }
+    .tracking-tight { letter-spacing: -0.02em; } .tracking-wide { letter-spacing: 0.04em; } .tracking-wider { letter-spacing: 0.06em; }
     .leading-none { line-height: 1; } .leading-snug { line-height: 1.35; } .leading-relaxed { line-height: 1.55; }
     .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .tabular-nums { font-variant-numeric: tabular-nums; }
@@ -737,74 +808,57 @@
     .text-\[15px\] { font-size: 15px; } .text-\[15\.5px\] { font-size: 15.5px; } .text-\[16px\] { font-size: 16px; }
     .text-\[16\.5px\] { font-size: 16.5px; } .text-\[17px\] { font-size: 17px; } .text-\[17\.5px\] { font-size: 17.5px; } .text-\[18px\] { font-size: 18px; }
     .text-\[19px\] { font-size: 19px; } .text-\[20px\] { font-size: 20px; }
-    .text-\[21px\] { font-size: 21px; } .text-\[22px\] { font-size: 22px; }
-    .text-\[26px\] { font-size: 26px; }
+    .text-\[21px\] { font-size: 21px; } .text-\[22px\] { font-size: 22px; } .text-\[26px\] { font-size: 26px; }
     .border { border: 1px solid var(--border-subtle); }
     .border-2 { border-width: 2px; border-style: solid; }
     .border-b { border-bottom: 1px solid var(--border-subtle); }
     .border-t { border-top: 1px solid var(--border-subtle); }
     .rounded-lg { border-radius: 10px; } .rounded-xl { border-radius: 12px; }
-    .rounded-2xl { border-radius: 16px; } .rounded-3xl { border-radius: 22px; }
-    .rounded-full { border-radius: 9999px; }
-    .overflow-hidden { overflow: hidden; } .overflow-visible { overflow: visible; }
-    .overflow-x-auto { overflow-x: auto; }
-    .no-scrollbar::-webkit-scrollbar { display: none; }
-    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-    .bg-app { background-color: var(--bg-app); }
-    .bg-surface { background-color: var(--bg-surface); }
-    .bg-subtle { background-color: var(--bg-subtle); }
-    .text-primary { color: var(--text-primary); }
-    .text-secondary { color: var(--text-secondary); }
-    .text-tertiary { color: var(--text-tertiary); }
-    .border-subtle { border-color: var(--border-subtle); }
-    .text-white { color: #FFFFFF; }
-    .fixed { position: fixed; }
-    .inset-0 { top: 0; right: 0; bottom: 0; left: 0; }
-    .z-50 { z-index: 50; }
-    .shadow-sm { box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
-    .shadow-lg { box-shadow: 0 10px 25px rgba(0,0,0,0.22); }
+    .rounded-2xl { border-radius: 16px; } .rounded-3xl { border-radius: 22px; } .rounded-full { border-radius: 9999px; }
+    .overflow-hidden { overflow: hidden; } .overflow-visible { overflow: visible; } .overflow-x-auto { overflow-x: auto; }
+    .no-scrollbar::-webkit-scrollbar { display: none; } .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .bg-app { background-color: var(--bg-app); } .bg-surface { background-color: var(--bg-surface); } .bg-subtle { background-color: var(--bg-subtle); }
+    .text-primary { color: var(--text-primary); } .text-secondary { color: var(--text-secondary); } .text-tertiary { color: var(--text-tertiary); }
+    .border-subtle { border-color: var(--border-subtle); } .text-white { color: #FFFFFF; }
+    .fixed { position: fixed; } .inset-0 { top: 0; right: 0; bottom: 0; left: 0; } .z-50 { z-index: 50; }
+    .shadow-sm { box-shadow: 0 1px 3px rgba(0,0,0,0.08); } .shadow-lg { box-shadow: 0 10px 25px rgba(0,0,0,0.22); }
   </style>
 </head>
 <body>
   <div id="app-shell">
 
-    <!-- MASTHEAD EDITORIAL TIPO SUBSTACK -->
+    <!-- MASTHEAD EDITORIAL (ADAPTATIVO iOS 26 LIQUID GLASS VS. CLÁSICO) -->
     <header id="masthead">
       <div class="masthead-inner">
         <button id="brand-home-btn" class="tap-btn flex items-center gap-2.5 text-left min-w-0">
           <div class="brand-monogram">FC</div>
           <div class="min-w-0">
-            <div class="flex items-center gap-2">
+            <div class="flex items-center gap-1.5">
               <span class="serif-title font-bold text-[18px] leading-none">FinCen</span>
               <span class="px-2 py-0.5 rounded-full text-[10px] font-bold" style="background-color: var(--accent-editorial-soft); color: var(--accent-editorial);">EC8131</span>
             </div>
-            <p class="text-[11px] font-medium text-secondary mt-0.5 truncate">Cuaderno de Finanzas II · Economía FACES-UC</p>
+            <p class="text-[11px] font-medium text-secondary mt-0.5 truncate">Finanzas II · FACES UC</p>
           </div>
         </button>
 
-        <!-- Navegación Desktop -->
         <nav class="desktop-nav" aria-label="Navegación principal">
-          <button data-tab="read" class="desk-nav-btn">Lecturas</button>
+          <button data-tab="read" class="desk-nav-btn">Inicio</button>
           <button data-tab="lab" class="desk-nav-btn">Laboratorio</button>
-          <button data-tab="practice" class="desk-nav-btn">Exámenes y Casos</button>
+          <button data-tab="practice" class="desk-nav-btn">Exámenes</button>
           <button data-tab="syllabus" class="desk-nav-btn">Programa</button>
         </nav>
 
-        <!-- Acciones derecha -->
         <div class="flex items-center gap-1.5 shrink-0">
-          <button id="mastery-pill" class="tap-btn px-2.5 py-1 rounded-full text-[11.5px] font-semibold border border-subtle bg-surface text-secondary tabular-nums" title="Tu avance académico">
-            <span id="mastery-text">0/8 leídos</span>
+          <button id="mastery-pill" class="tap-btn ui-pill px-3 py-1.5 text-[11.5px] font-semibold tabular-nums" title="Tu avance">
+            <span id="mastery-text">0/8</span>
           </button>
-
-          <button id="ios-install-btn" aria-label="Instalar en iOS" title="Agregar a pantalla de inicio en iOS" class="tap-btn w-8 h-8 rounded-full bg-surface border border-subtle flex items-center justify-center text-secondary">
+          <button id="ios-install-btn" aria-label="Instalar en iOS" title="Agregar a pantalla de inicio en iOS" class="tap-btn ui-circle">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
               <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"></path>
-              <polyline points="16 6 12 2 8 6"></polyline>
-              <line x1="12" y1="2" x2="12" y2="15"></line>
+              <polyline points="16 6 12 2 8 6"></polyline><line x1="12" y1="2" x2="12" y2="15"></line>
             </svg>
           </button>
-
-          <button id="dark-mode-toggle" aria-label="Cambiar tema claro u oscuro" class="tap-btn w-8 h-8 rounded-full bg-surface border border-subtle flex items-center justify-center text-secondary">
+          <button id="dark-mode-toggle" aria-label="Cambiar tema claro u oscuro" class="tap-btn ui-circle">
             <svg id="icon-moon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
               <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
             </svg>
@@ -818,52 +872,51 @@
           </button>
         </div>
       </div>
-      <div id="read-progress-track" class="hidden">
-        <div id="read-progress-fill"></div>
-      </div>
+      <div id="read-progress-track" class="hidden"><div id="read-progress-fill"></div></div>
     </header>
 
-    <!-- TOAST DISCRETO -->
     <div id="toast-pill" class="px-4 py-2 rounded-full text-xs font-semibold text-white shadow-lg" style="background-color: #18181B; border: 1px solid rgba(255,255,255,0.14);">
       <span id="toast-text">Guardado</span>
     </div>
 
-    <!-- VISTAS PRINCIPALES -->
     <main id="view-read" class="main-scroll"></main>
     <main id="view-lab" class="main-scroll hidden"></main>
     <main id="view-practice" class="main-scroll hidden"></main>
     <main id="view-syllabus" class="main-scroll hidden"></main>
 
-    <!-- BOTTOM TAB BAR iOS (MÓVIL) -->
+    <!-- CÁPSULA FLOTANTE DE LECTURA (SOLO VISIBLE LEYENDO UN ARTÍCULO EN MÓVIL) -->
+    <div id="article-float-bar" class="hidden"></div>
+
+    <!-- BOTTOM TAB BAR iOS (ESTILO LIQUID GLASS EN iOS 26+ / CLÁSICA EN VERSIONES ANTERIORES) -->
     <nav id="bottom-nav" aria-label="Navegación móvil">
       <div class="grid grid-cols-4 gap-1">
-        <button data-tab="read" class="tab-btn tap-btn flex flex-col items-center justify-center py-1 rounded-xl gap-0.5">
+        <button data-tab="read" class="tab-btn tap-btn flex flex-col items-center justify-center gap-0.5">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
-            <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
+            <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+            <polyline points="9 22 9 12 15 12 15 22"></polyline>
           </svg>
-          <span class="text-[10.5px] font-semibold">Lecturas</span>
+          <span class="text-[10.5px] font-semibold">Inicio</span>
         </button>
-        <button data-tab="lab" class="tab-btn tap-btn flex flex-col items-center justify-center py-1 rounded-xl gap-0.5">
+        <button data-tab="lab" class="tab-btn tap-btn flex flex-col items-center justify-center gap-0.5">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <line x1="4" y1="21" x2="4" y2="14"></line><line x1="4" y1="10" x2="4" y2="3"></line>
             <line x1="12" y1="21" x2="12" y2="12"></line><line x1="12" y1="8" x2="12" y2="3"></line>
             <line x1="20" y1="21" x2="20" y2="16"></line><line x1="20" y1="12" x2="20" y2="3"></line>
             <line x1="1" y1="14" x2="7" y2="14"></line><line x1="9" y1="8" x2="15" y2="8"></line><line x1="17" y1="16" x2="23" y2="16"></line>
           </svg>
-          <span class="text-[10.5px] font-semibold">Laboratorio</span>
+          <span class="text-[10.5px] font-semibold">Labs</span>
         </button>
-        <button data-tab="practice" class="tab-btn tap-btn flex flex-col items-center justify-center py-1 rounded-xl gap-0.5">
+        <button data-tab="practice" class="tab-btn tap-btn flex flex-col items-center justify-center gap-0.5">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M9 11l3 3L22 4"></path>
             <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
           </svg>
-          <span class="text-[10.5px] font-semibold">Práctica</span>
+          <span class="text-[10.5px] font-semibold">Exámenes</span>
         </button>
-        <button data-tab="syllabus" class="tab-btn tap-btn flex flex-col items-center justify-center py-1 rounded-xl gap-0.5">
+        <button data-tab="syllabus" class="tab-btn tap-btn flex flex-col items-center justify-center gap-0.5">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <line x1="8" y1="6" x2="21" y2="6"></line><line x1="8" y1="12" x2="21" y2="12"></line><line x1="8" y1="18" x2="21" y2="18"></line>
-            <circle cx="4" cy="6" r="1" fill="currentColor"></circle><circle cx="4" cy="12" r="1" fill="currentColor"></circle><circle cx="4" cy="18" r="1" fill="currentColor"></circle>
+            <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
+            <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
           </svg>
           <span class="text-[10.5px] font-semibold">Programa</span>
         </button>
@@ -1809,6 +1862,7 @@
       const viewLab = document.getElementById('view-lab');
       const viewPractice = document.getElementById('view-practice');
       const viewSyllabus = document.getElementById('view-syllabus');
+      const articleFloatBar = document.getElementById('article-float-bar');
       const readProgressTrack = document.getElementById('read-progress-track');
       const readProgressFill = document.getElementById('read-progress-fill');
       const masteryText = document.getElementById('mastery-text');
@@ -1829,7 +1883,7 @@
       }
 
       function updateMasteryPill() {
-        masteryText.textContent = `${state.readChapters.length}/${TOPICS.length} leídos`;
+        masteryText.textContent = `${state.readChapters.length}/${TOPICS.length}`;
       }
 
       function markChapterRead(topicId) {
@@ -1846,7 +1900,7 @@
           document.documentElement.classList.add('dark');
           iconMoon.classList.add('hidden');
           iconSun.classList.remove('hidden');
-          themeColorMeta.setAttribute('content', '#111113');
+          themeColorMeta.setAttribute('content', '#151412');
         } else {
           document.documentElement.classList.remove('dark');
           iconMoon.classList.remove('hidden');
@@ -1873,7 +1927,10 @@
       }
 
       document.getElementById('ios-install-btn').addEventListener('click', () => {
-        pwaStatusPill.textContent = isStandalonePWA() ? '✓ Instalada en Inicio' : 'Modo Navegador';
+        const os = window.__FINCEN_OS__ || { major: 0, isLiquidGlass: false };
+        const modeTxt = isStandalonePWA() ? 'Instalada' : 'Safari';
+        const glassTxt = os.isLiquidGlass ? `iOS ${os.major} (Liquid Glass activo)` : (os.major ? `iOS ${os.major} (Estándar)` : 'Estándar');
+        pwaStatusPill.textContent = `${modeTxt} · ${glassTxt}`;
         pwaStatusPill.style.color = isStandalonePWA() ? 'var(--accent-green)' : 'var(--text-secondary)';
         iosModal.classList.remove('hidden');
       });
@@ -2529,8 +2586,67 @@
       }
 
       /* ------------------------------------------------------------
-         7. NAVEGACIÓN Y VISTAS EDITORIALES (LECTURAS, LAB, PRÁCTICA, PROGRAMA)
+         7. NAVEGACIÓN Y VISTAS EDITORIALES (HOME FEED + LECTURA NATURAL)
          ------------------------------------------------------------ */
+      const TOPIC_FEED_META = {
+        T2: {
+          simId: 'sim-t2',
+          hook: 'Una caída de apenas −10% en las ventas puede hundir −40% la utilidad por acción si la estructura fija es rígida.',
+          keyLine: 'Incluye tabla de sensibilidad de UAII y UPA, equilibrio de efectivo sin depreciación y gráfica interactiva IT vs. CT.',
+          eqPreview: 'Q_PE = CF / (P − CVu)  ·  GAC = GAO × GAF',
+          thumbSvg: `<svg width="34" height="34" viewBox="0 0 36 36" fill="none"><line x1="5" y1="28" x2="31" y2="8" stroke="#15803D" stroke-width="2.4" stroke-linecap="round"/><line x1="5" y1="20" x2="31" y2="14" stroke="#B91C1C" stroke-width="2.4" stroke-linecap="round"/><circle cx="18" cy="18" r="3" fill="#E05A1E"/></svg>`
+        },
+        T3: {
+          simId: 'sim-t3',
+          hook: 'Un estudio de mercado ya pagado es costo hundido; un galpón propio que dejas de alquilar sí entra en el flujo del proyecto.',
+          keyLine: 'Caso de reemplazo año 0 a año 4 completo, conflictos VPN vs. TIR (Fisher), regla de Descartes y vidas distintas (VAE).',
+          eqPreview: '(1 + k_nom) = (1 + k_real)(1 + π)  ·  VAE = VPN / FVA(k,n)',
+          thumbSvg: `<svg width="34" height="34" viewBox="0 0 36 36" fill="none"><path d="M5 10 Q16 14 31 28" stroke="#4338CA" stroke-width="2.5" stroke-linecap="round"/><line x1="5" y1="21" x2="31" y2="21" stroke="#9CA3AF" stroke-width="1.2" stroke-dasharray="2 2"/><circle cx="22" cy="21" r="3" fill="#E05A1E"/></svg>`
+        },
+        T4: {
+          simId: 'sim-t4',
+          hook: 'Las utilidades retenidas no son gratuitas: tienen costo de oportunidad ks, y al agotarse salta el Costo Marginal de Capital.',
+          keyLine: 'Diferencia entre Estructura Financiera y de Capital, Trade-Off fiscal vs. dificultad financiera y cálculo de Puntos de Ruptura.',
+          eqPreview: 'WACC = w_d·k_d(1 − T) + w_p·k_p + w_s·k_s',
+          thumbSvg: `<svg width="34" height="34" viewBox="0 0 36 36" fill="none"><path d="M5 12 Q18 30 31 11" stroke="#4338CA" stroke-width="2.5" stroke-linecap="round"/><circle cx="18" cy="21" r="3" fill="#1D4ED8"/></svg>`
+        },
+        T5: {
+          simId: 'sim-t5-frontier',
+          hook: 'El mercado no te paga por la volatilidad total σ de una acción aislada: solo remunera su Beta en equilibrio CAPM.',
+          keyLine: 'De Knight (1921) a la Frontera Eficiente de Markowitz, tangencia de la CML en la Cartera de Mercado (M) y Alfa en la SML.',
+          eqPreview: 'E(Rp) = Rf + [(E(RM) − Rf)/σM]·σp  ·  SML: Rf + β(RM − Rf)',
+          thumbSvg: `<svg width="34" height="34" viewBox="0 0 36 36" fill="none"><path d="M16 28 Q9 19 29 9" stroke="#7E22CE" stroke-width="2.4" stroke-linecap="round"/><line x1="6" y1="28" x2="29" y2="7" stroke="#15803D" stroke-width="2.2" stroke-linecap="round"/><circle cx="19" cy="16" r="3" fill="#15803D"/></svg>`
+        },
+        T6: {
+          simId: 'sim-t6',
+          hook: 'En mercados perfectos, subir el dividendo hoy es como cambiar un billete de $20 por dos de $10: tu riqueza no varía.',
+          keyLine: 'Demostración de Modigliani y Miller (1961), Pájaro en Mano, Modelo Residual, fechas ex-dividendo, Splits y Recompras.',
+          eqPreview: 'Div_residual = máx(0, UN − w_s · Inversión_óptima)',
+          thumbSvg: `<svg width="34" height="34" viewBox="0 0 36 36" fill="none"><rect x="7" y="10" width="22" height="16" rx="4" stroke="#7E22CE" stroke-width="2.2"/><line x1="18" y1="10" x2="18" y2="26" stroke="#E05A1E" stroke-width="2.2"/></svg>`
+        },
+        T7: {
+          simId: 'sim-t7-stocks',
+          hook: 'Retener utilidades para invertirlas a un ROE igual al costo de capital ks produce PVGO = $0: crecer sin rentabilidad no crea valor.',
+          keyLine: '5 definiciones de valor, bonos y teoremas de sensibilidad, Gordon-Shapiro y tabla completa de crecimiento supernormal.',
+          eqPreview: 'P₀ = D₁/(ks − g) = UPA₁/ks + PVGO',
+          thumbSvg: `<svg width="34" height="34" viewBox="0 0 36 36" fill="none"><path d="M6 26 L14 20 L21 15 L30 7" stroke="#15803D" stroke-width="2.5" stroke-linecap="round"/><circle cx="30" cy="7" r="2.8" fill="#E05A1E"/></svg>`
+        },
+        T8: {
+          simId: 'sim-t8',
+          hook: 'En una emisión con derechos, solo pierde riqueza el accionista que ignora la oferta y deja caducar sus derechos sin venderlos ni ejercerlos.',
+          keyLine: 'Votación ordinaria vs. acumulativa (fórmula exacta), privilegio de suscripción y tabla comparativa de las 3 decisiones del socio.',
+          eqPreview: 'R_on = (P₀ − Ps)/(N + 1)  ·  P_ex = P₀ − R_on',
+          thumbSvg: `<svg width="34" height="34" viewBox="0 0 36 36" fill="none"><circle cx="14" cy="18" r="7" stroke="#E05A1E" stroke-width="2.2"/><circle cx="22" cy="18" r="7" stroke="#1D4ED8" stroke-width="2.2"/></svg>`
+        },
+        T9: {
+          simId: 'sim-t9',
+          hook: 'Las acciones preferentes pagan dividendo fijo sin riesgo de quiebra legal, pero siempre rinden menos UPA que la deuda equivalente.',
+          keyLine: 'Préstamos a plazo, tipos de bonos, reembolso (Bond Refunding) a k_di nueva, prelación acumulativa y punto de indiferencia UAII–UPA.',
+          eqPreview: '[(UAII* − I₁)(1 − T) − DP₁] / N₁ = [(UAII* − I₂)(1 − T) − DP₂] / N₂',
+          thumbSvg: `<svg width="34" height="34" viewBox="0 0 36 36" fill="none"><line x1="6" y1="28" x2="30" y2="8" stroke="#15803D" stroke-width="2.3" stroke-linecap="round"/><line x1="6" y1="22" x2="30" y2="14" stroke="#1D4ED8" stroke-width="2.3" stroke-linecap="round"/><circle cx="18" cy="18" r="2.8" fill="#E05A1E"/></svg>`
+        }
+      };
+
       function switchTab(tabName) {
         currentTab = tabName;
         viewRead.classList.toggle('hidden', tabName !== 'read');
@@ -2539,13 +2655,17 @@
         viewSyllabus.classList.toggle('hidden', tabName !== 'syllabus');
 
         document.querySelectorAll('.tab-btn').forEach(btn => {
-          btn.style.color = btn.dataset.tab === tabName ? 'var(--accent-editorial)' : 'var(--text-secondary)';
+          const active = btn.dataset.tab === tabName;
+          btn.classList.toggle('is-active', active);
+          btn.style.color = active ? 'var(--accent-editorial)' : 'var(--text-secondary)';
         });
         document.querySelectorAll('.desk-nav-btn').forEach(btn => {
           btn.classList.toggle('active', btn.dataset.tab === tabName);
         });
 
-        readProgressTrack.classList.toggle('hidden', !(tabName === 'read' && currentReadMode === 'article'));
+        const inArticle = tabName === 'read' && currentReadMode === 'article';
+        readProgressTrack.classList.toggle('hidden', !inArticle);
+        articleFloatBar.classList.toggle('hidden', !inArticle);
 
         if (tabName === 'read') renderReadView();
         else if (tabName === 'lab') renderLab();
@@ -2558,49 +2678,86 @@
         btn.addEventListener('click', () => switchTab(btn.dataset.tab));
       });
 
-      /* VISTA 1: LECTURAS EDITORIALES TIPO SUBSTACK */
+      /* VISTA 1: HOME FEED TIPO SUBSTACK + LECTURA NATURAL */
       function renderReadView() {
-        readProgressTrack.classList.toggle('hidden', currentReadMode !== 'article');
+        const inArticle = currentTab === 'read' && currentReadMode === 'article';
+        readProgressTrack.classList.toggle('hidden', !inArticle);
+        articleFloatBar.classList.toggle('hidden', !inArticle);
 
         if (currentReadMode === 'index') {
-          const units = ['Unidad II', 'Unidad III', 'Unidad IV', 'Unidad V'];
           viewRead.innerHTML = `
             <div class="animate-reveal">
-              <div class="mb-5 pb-4 border-b border-subtle">
-                <span class="text-[11px] font-bold uppercase tracking-wider" style="color: var(--accent-editorial);">Publicación Académica · 8.º Semestre Economía</span>
-                <h1 class="serif-title text-[26px] font-bold mt-1.5">Finanzas II: Lecciones Interactivas</h1>
-                <p class="text-[14.5px] text-secondary mt-2 leading-relaxed">
-                  Ocho ensayos interactivos completos basados en el programa oficial <strong>EC8131 (FACES-UC)</strong> y las nueve referencias clásicas. Cada capítulo integra teoría económica, cuadros numéricos resueltos, simuladores gráficos en vivo y puntos de control para parciales.
-                </p>
+              <!-- Fila horizontal de Temas (estilo Topics/Stories de Substack) -->
+              <div class="stories-row no-scrollbar" aria-label="Temas del programa">
+                ${TOPICS.map(t => {
+                  const isRead = state.readChapters.includes(t.id);
+                  const meta = TOPIC_FEED_META[t.id];
+                  return `
+                    <button data-open-chap="${t.id}" class="story-btn open-chap-btn">
+                      <div class="story-tile">
+                        ${meta.thumbSvg}
+                        ${!isRead ? '<span class="story-dot" title="Sin leer"></span>' : ''}
+                      </div>
+                      <span class="story-label">${t.short}</span>
+                    </button>
+                  `;
+                }).join('')}
               </div>
 
-              ${units.map(u => {
-                const list = TOPICS.filter(t => t.unit === u);
-                return `
-                  <section class="mb-5">
-                    <div class="text-[11px] font-bold uppercase tracking-wider text-tertiary mb-2 px-1">${u}</div>
-                    <div class="flex flex-col gap-2.5">
-                      ${list.map(t => {
-                        const isRead = state.readChapters.includes(t.id);
-                        return `
-                          <button data-open-chap="${t.id}" class="open-chap-btn tap-btn card-surface rounded-2xl p-4 text-left w-full flex items-start justify-between gap-3">
-                            <div class="min-w-0">
-                              <div class="flex items-center gap-2">
-                                <span class="text-[11px] font-bold uppercase tracking-wide" style="color: ${t.color};">${t.short}</span>
-                                <span class="text-[11px] text-tertiary">· ${t.readMin} lectura</span>
-                                ${isRead ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold" style="background-color: var(--accent-green-soft); color: var(--accent-green);">✓ Leído</span>' : ''}
-                              </div>
-                              <h2 class="serif-title text-[18px] font-bold mt-1">${t.title}</h2>
-                              <p class="text-[13.5px] text-secondary mt-1 leading-relaxed">${t.subtitle}</p>
+              <!-- Feed editorial continuo -->
+              <div>
+                ${TOPICS.map(t => {
+                  const isRead = state.readChapters.includes(t.id);
+                  const meta = TOPIC_FEED_META[t.id];
+                  return `
+                    <article class="feed-post">
+                      <!-- Meta publicación / tema -->
+                      <div class="flex items-center justify-between gap-2 mb-2">
+                        <div class="flex items-center gap-2 min-w-0">
+                          <span class="w-7 h-7 rounded-full flex items-center justify-center text-[11px] font-bold shrink-0"
+                            style="background-color: var(--bg-subtle); color: ${t.color}; border: 1px solid var(--border-subtle);">
+                            ${t.num}
+                          </span>
+                          <div class="min-w-0">
+                            <div class="flex items-center gap-1.5">
+                              <span class="text-[13px] font-bold text-primary">${t.short} · ${t.unit}</span>
+                              ${isRead ? '<span class="text-[11px] font-semibold" style="color: var(--accent-green);">✓ Leído</span>' : ''}
                             </div>
-                            <span class="text-secondary text-sm shrink-0 mt-1">&rarr;</span>
-                          </button>
-                        `;
-                      }).join('')}
-                    </div>
-                  </section>
-                `;
-              }).join('')}
+                            <div class="text-[11px] text-tertiary">${t.readMin} de lectura · FACES-UC</div>
+                          </div>
+                        </div>
+                        <button data-open-chap="${t.id}" class="open-chap-btn tap-btn text-[12.5px] font-semibold shrink-0" style="color: var(--accent-editorial);">
+                          Leer &rarr;
+                        </button>
+                      </div>
+
+                      <!-- Cuerpo clickable del post -->
+                      <div data-open-chap="${t.id}" class="open-chap-btn" style="cursor: pointer;">
+                        <h2 class="text-[19px] font-bold text-primary leading-snug tracking-tight">${t.title}</h2>
+                        <p class="mt-1.5 text-[15px] leading-relaxed text-primary" style="font-family: var(--font-serif);">${meta.hook}</p>
+                        <p class="mt-1.5 text-[13.5px] leading-relaxed text-secondary">${meta.keyLine}</p>
+                        <div class="mt-2.5 px-3 py-2 rounded-xl text-[12.5px] tabular-nums overflow-x-auto no-scrollbar"
+                          style="background-color: var(--math-bg); border: 1px solid var(--math-border); font-family: var(--font-math); color: var(--text-primary);">
+                          ${meta.eqPreview}
+                        </div>
+                      </div>
+
+                      <!-- Acciones discretas estilo Substack -->
+                      <div class="mt-3 flex items-center gap-4 text-[12.5px] font-medium text-tertiary">
+                        <button data-open-chap="${t.id}" class="open-chap-btn tap-btn inline-flex items-center gap-1 text-secondary">
+                          <span>Abrir ensayo</span>
+                        </button>
+                        <button data-feed-lab="${meta.simId}" class="feed-lab-btn tap-btn inline-flex items-center gap-1 text-secondary">
+                          <span>Simulador</span>
+                        </button>
+                        <button data-feed-quiz="${t.id}" class="feed-quiz-btn tap-btn inline-flex items-center gap-1 text-secondary">
+                          <span>Quiz ${t.short}</span>
+                        </button>
+                      </div>
+                    </article>
+                  `;
+                }).join('')}
+              </div>
             </div>
           `;
 
@@ -2612,119 +2769,159 @@
               window.scrollTo({ top: 0, behavior: 'instant' });
             });
           });
+          viewRead.querySelectorAll('.feed-lab-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+              currentLabMode = 'sims';
+              currentLabSimId = btn.dataset.feedLab;
+              switchTab('lab');
+            });
+          });
+          viewRead.querySelectorAll('.feed-quiz-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+              currentPracticeMode = 'quiz';
+              currentQuizFilter = btn.dataset.feedQuiz;
+              startQuiz(currentQuizFilter);
+              switchTab('practice');
+            });
+          });
           return;
         }
 
-        /* MODO ARTÍCULO COMPLETO */
+        /* MODO LECTURA NATURAL (ESTILO SUBSTACK SIN CAJA ENVOLVENTE) */
         const tIdx = TOPICS.findIndex(t => t.id === activeChapterId);
         const topic = TOPICS[tIdx] || TOPICS[0];
         const chap = CHAPTERS[topic.id];
+        const meta = TOPIC_FEED_META[topic.id];
         const prevTopic = tIdx > 0 ? TOPICS[tIdx - 1] : null;
         const nextTopic = tIdx < TOPICS.length - 1 ? TOPICS[tIdx + 1] : null;
         const isRead = state.readChapters.includes(topic.id);
 
         viewRead.innerHTML = `
-          <div class="animate-reveal">
-            <div class="flex items-center justify-between mb-3">
-              <button id="back-to-index-btn" class="tap-btn inline-flex items-center gap-1.5 text-xs font-semibold text-secondary px-3 py-1.5 rounded-full bg-surface border border-subtle">
-                &larr; Índice de lecturas
+          <div class="animate-reveal" style="padding-top: 4px;">
+            <!-- Barra superior minimalista de lectura -->
+            <div class="flex items-center justify-between mb-5">
+              <button id="back-to-index-btn" class="tap-btn ui-circle" aria-label="Volver al inicio" title="Volver al feed">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="15 18 9 12 15 6"></polyline>
+                </svg>
               </button>
               <div class="flex items-center gap-2">
-                <span class="text-xs text-tertiary">${topic.readMin}</span>
-                <button id="mark-read-top-btn" class="tap-btn px-3 py-1.5 rounded-full text-xs font-bold border"
-                  style="${isRead
-                    ? 'background-color: var(--accent-green-soft); border-color: var(--accent-green); color: var(--accent-green);'
-                    : 'background-color: var(--bg-surface); border-color: var(--border-subtle); color: var(--text-primary);'}">
+                <button id="mark-read-top-btn" class="tap-btn ui-pill px-3.5 py-1.5 text-xs font-bold"
+                  style="${isRead ? 'color: var(--accent-green);' : 'color: var(--text-primary);'}">
                   ${isRead ? '✓ Leído' : 'Marcar leído'}
+                </button>
+                <button id="top-quiz-btn" class="tap-btn px-3.5 py-1.5 rounded-full text-xs font-bold text-white" style="background-color: var(--accent-editorial);">
+                  Quiz ${topic.short}
                 </button>
               </div>
             </div>
 
-            <article class="article-shell">
-              <div class="article-body">
-                <header class="pb-4 mb-5 border-b border-subtle">
-                  <span class="text-[11px] font-bold uppercase tracking-wider" style="color: ${topic.color};">${chap.kicker} · ${topic.short}</span>
-                  <h1 class="serif-title text-[26px] font-bold mt-2">${topic.title}</h1>
-                  <p class="text-[15.5px] text-secondary mt-2.5 leading-relaxed">${chap.lead}</p>
-                  <p class="text-[11.5px] text-tertiary mt-3 font-medium">${chap.authorLine}</p>
-                </header>
-
-                <div class="article-prose">
-                  ${chap.blocks.map(b => {
-                    if (b.type === 'html') return b.html;
-                    if (b.type === 'sim') {
-                      return `
-                        <div class="embed-lab">
-                          <div class="flex items-center justify-between mb-2">
-                            <span class="text-[11px] font-bold uppercase tracking-wider" style="color: var(--accent-editorial);">Simulador Interactivo</span>
-                            <span class="text-[11px] text-tertiary">Desliza para experimentar</span>
-                          </div>
-                          <h4 class="serif-title text-[17px] font-bold mb-3">${b.title}</h4>
-                          ${buildSimulatorHTML(b.simId)}
-                        </div>
-                      `;
-                    }
-                    if (b.type === 'check') {
-                      const prev = state.inlineChecks[b.id];
-                      return `
-                        <div class="embed-check" data-chk-id="${b.id}">
-                          <span class="text-[11px] font-bold uppercase tracking-wider" style="color: var(--accent-blue);">Checkpoint de lectura</span>
-                          <p class="text-[14.5px] font-semibold text-primary mt-1.5 mb-3 leading-snug" style="margin-bottom:10px;">${b.question}</p>
-                          <div class="flex flex-col gap-2">
-                            ${b.options.map((opt, oIdx) => {
-                              let st = 'background-color: var(--bg-surface); border-color: var(--border-subtle); color: var(--text-primary);';
-                              if (prev !== undefined) {
-                                if (opt.correct) st = 'background-color: var(--accent-green-soft); border-color: var(--accent-green); color: var(--text-primary);';
-                                else if (prev === oIdx) st = 'background-color: var(--accent-red-soft); border-color: var(--accent-red); color: var(--text-primary);';
-                              }
-                              return `
-                                <button data-chk-opt="${oIdx}" class="chk-opt-btn tap-btn w-full text-left px-3.5 py-2.5 rounded-xl border text-[13.5px] font-medium flex items-center justify-between gap-2"
-                                  style="${st}" ${prev !== undefined ? 'disabled' : ''}>
-                                  <span>${opt.text}</span>
-                                  <span class="font-bold text-xs">${prev !== undefined && opt.correct ? '✓' : (prev === oIdx && !opt.correct ? '✕' : '')}</span>
-                                </button>
-                              `;
-                            }).join('')}
-                          </div>
-                          <div class="chk-fb mt-3 p-3 rounded-xl text-[13px] leading-relaxed ${prev !== undefined ? 'animate-reveal' : 'hidden'}"
-                            style="${prev !== undefined ? (b.options[prev]?.correct ? 'background-color: var(--accent-green-soft); color: var(--text-primary);' : 'background-color: var(--accent-orange-soft); color: var(--text-primary);') : ''}">
-                            <strong>Explicación:</strong> ${b.explanation}
-                          </div>
-                        </div>
-                      `;
-                    }
-                    return '';
-                  }).join('')}
+            <!-- Cabecera editorial directa sobre el lienzo -->
+            <header class="pb-5 mb-6 border-b border-subtle">
+              <div class="text-[11px] font-bold uppercase tracking-wider text-tertiary">${topic.unit} · ${topic.short} · ${topic.readMin} lectura</div>
+              <h1 class="article-headline mt-2">${topic.title}</h1>
+              <p class="text-[16.5px] text-secondary mt-3 leading-snug">${chap.lead}</p>
+              <div class="flex items-center justify-between gap-3 mt-4 pt-3 border-t border-subtle">
+                <div class="flex items-center gap-2.5 min-w-0">
+                  <div class="w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold shrink-0"
+                    style="background-color: var(--bg-subtle); color: ${topic.color}; border: 1px solid var(--border-subtle);">
+                    ${topic.num}
+                  </div>
+                  <div class="min-w-0">
+                    <div class="text-[12px] font-bold text-primary uppercase tracking-wide">Cátedra EC8131 · FACES UC</div>
+                    <div class="text-[11px] text-tertiary truncate">${chap.authorLine}</div>
+                  </div>
                 </div>
-
-                <!-- Pie editorial del capítulo -->
-                <footer class="mt-5 pt-4 border-t border-subtle flex flex-col gap-3">
-                  <div class="flex items-center justify-between gap-2 flex-wrap">
-                    <button id="chap-quiz-cta" class="tap-btn px-4 py-2.5 rounded-xl text-xs font-bold text-white" style="background-color: var(--accent-editorial);">
-                      Practicar examen del ${topic.short} &rarr;
-                    </button>
-                    <button id="mark-read-foot-btn" class="tap-btn px-4 py-2.5 rounded-xl text-xs font-semibold border border-subtle bg-subtle text-primary">
-                      ${isRead ? '✓ Capítulo completado' : 'Completar lectura ✓'}
-                    </button>
-                  </div>
-                  <div class="grid grid-cols-2 gap-2.5 pt-2">
-                    ${prevTopic ? `
-                      <button data-nav-chap="${prevTopic.id}" class="nav-chap-btn tap-btn p-3 rounded-xl bg-subtle border border-subtle text-left">
-                        <div class="text-[10.5px] text-tertiary font-semibold">&larr; Anterior</div>
-                        <div class="text-[12.5px] font-bold text-primary truncate mt-0.5">${prevTopic.short}: ${prevTopic.title}</div>
-                      </button>
-                    ` : '<div></div>'}
-                    ${nextTopic ? `
-                      <button data-nav-chap="${nextTopic.id}" class="nav-chap-btn tap-btn p-3 rounded-xl bg-subtle border border-subtle text-right">
-                        <div class="text-[10.5px] text-tertiary font-semibold">Siguiente &rarr;</div>
-                        <div class="text-[12.5px] font-bold text-primary truncate mt-0.5">${nextTopic.short}: ${nextTopic.title}</div>
-                      </button>
-                    ` : '<div></div>'}
-                  </div>
-                </footer>
               </div>
-            </article>
+            </header>
+
+            <!-- Cuerpo fluido del ensayo -->
+            <div class="article-prose">
+              ${chap.blocks.map(b => {
+                if (b.type === 'html') return b.html;
+                if (b.type === 'sim') {
+                  return `
+                    <div class="embed-lab">
+                      <div class="flex items-center justify-between mb-1.5">
+                        <span class="text-[11px] font-bold uppercase tracking-wider" style="color: var(--accent-editorial);">Laboratorio Interactivo</span>
+                        <span class="text-[11px] text-tertiary">Desliza para experimentar</span>
+                      </div>
+                      <h4 class="text-[17px] font-bold text-primary mb-3">${b.title}</h4>
+                      ${buildSimulatorHTML(b.simId)}
+                    </div>
+                  `;
+                }
+                if (b.type === 'check') {
+                  const prev = state.inlineChecks[b.id];
+                  return `
+                    <div class="embed-check" data-chk-id="${b.id}">
+                      <span class="text-[11px] font-bold uppercase tracking-wider" style="color: var(--accent-blue);">Comprueba antes de seguir</span>
+                      <p class="text-[15px] font-semibold text-primary mt-1.5 mb-3 leading-snug" style="font-family: var(--font-sans); margin-bottom:10px;">${b.question}</p>
+                      <div class="flex flex-col gap-2">
+                        ${b.options.map((opt, oIdx) => {
+                          let st = 'background-color: var(--bg-surface); border-color: var(--border-subtle); color: var(--text-primary);';
+                          if (prev !== undefined) {
+                            if (opt.correct) st = 'background-color: var(--accent-green-soft); border-color: var(--accent-green); color: var(--text-primary);';
+                            else if (prev === oIdx) st = 'background-color: var(--accent-red-soft); border-color: var(--accent-red); color: var(--text-primary);';
+                          }
+                          return `
+                            <button data-chk-opt="${oIdx}" class="chk-opt-btn tap-btn w-full text-left px-3.5 py-2.5 rounded-xl border text-[13.5px] font-medium flex items-center justify-between gap-2"
+                              style="${st}" ${prev !== undefined ? 'disabled' : ''}>
+                              <span>${opt.text}</span>
+                              <span class="font-bold text-xs">${prev !== undefined && opt.correct ? '✓' : (prev === oIdx && !opt.correct ? '✕' : '')}</span>
+                            </button>
+                          `;
+                        }).join('')}
+                      </div>
+                      <div class="chk-fb mt-3 p-3 rounded-xl text-[13px] leading-relaxed ${prev !== undefined ? 'animate-reveal' : 'hidden'}"
+                        style="font-family: var(--font-sans); ${prev !== undefined ? (b.options[prev]?.correct ? 'background-color: var(--accent-green-soft); color: var(--text-primary);' : 'background-color: var(--accent-orange-soft); color: var(--text-primary);') : ''}">
+                        <strong>Explicación:</strong> ${b.explanation}
+                      </div>
+                    </div>
+                  `;
+                }
+                return '';
+              }).join('')}
+            </div>
+
+            <!-- Navegación entre capítulos -->
+            <footer class="mt-5 pt-5 border-t border-subtle flex flex-col gap-3">
+              <div class="flex items-center justify-between gap-2 flex-wrap">
+                <button id="chap-quiz-cta" class="tap-btn px-4 py-2.5 rounded-full text-xs font-bold text-white" style="background-color: var(--accent-editorial);">
+                  Practicar examen del ${topic.short} &rarr;
+                </button>
+                <button id="mark-read-foot-btn" class="tap-btn ui-pill px-4 py-2.5 text-xs font-semibold">
+                  ${isRead ? '✓ Capítulo completado' : 'Completar lectura ✓'}
+                </button>
+              </div>
+              <div class="grid grid-cols-2 gap-2.5 pt-2">
+                ${prevTopic ? `
+                  <button data-nav-chap="${prevTopic.id}" class="nav-chap-btn tap-btn p-3 rounded-2xl bg-subtle border border-subtle text-left">
+                    <div class="text-[10.5px] text-tertiary font-semibold">&larr; Anterior</div>
+                    <div class="text-[13px] font-bold text-primary truncate mt-0.5">${prevTopic.short}: ${prevTopic.title}</div>
+                  </button>
+                ` : '<div></div>'}
+                ${nextTopic ? `
+                  <button data-nav-chap="${nextTopic.id}" class="nav-chap-btn tap-btn p-3 rounded-2xl bg-subtle border border-subtle text-right">
+                    <div class="text-[10.5px] text-tertiary font-semibold">Siguiente &rarr;</div>
+                    <div class="text-[13px] font-bold text-primary truncate mt-0.5">${nextTopic.short}: ${nextTopic.title}</div>
+                  </button>
+                ` : '<div></div>'}
+              </div>
+            </footer>
           </div>
+        `;
+
+        /* Cápsula flotante móvil durante lectura */
+        articleFloatBar.innerHTML = `
+          <button id="float-read-btn" class="tap-btn px-2.5 py-1 rounded-full text-[11.5px] font-semibold" style="color: ${isRead ? 'var(--accent-green)' : 'var(--text-primary)'};">
+            ${isRead ? '✓ Leído' : '✓ Completar'}
+          </button>
+          <span style="opacity:0.25;">|</span>
+          <button id="float-lab-btn" class="tap-btn px-2.5 py-1 rounded-full text-[11.5px] font-semibold text-secondary">Lab</button>
+          <span style="opacity:0.25;">|</span>
+          <button id="float-quiz-btn" class="tap-btn px-2.5 py-1 rounded-full text-[11.5px] font-semibold text-secondary">Quiz</button>
+          ${nextTopic ? `<span style="opacity:0.25;">|</span><button id="float-next-btn" class="tap-btn px-2.5 py-1 rounded-full text-[11.5px] font-bold" style="color: var(--accent-editorial);">${nextTopic.short} &rarr;</button>` : ''}
         `;
 
         initSimulatorsInScope(viewRead);
@@ -2735,19 +2932,36 @@
           window.scrollTo({ top: 0, behavior: 'instant' });
         });
 
-        const toggleDone = () => {
-          markChapterRead(topic.id);
-          renderReadView();
-        };
+        const toggleDone = () => { markChapterRead(topic.id); renderReadView(); };
         document.getElementById('mark-read-top-btn').addEventListener('click', toggleDone);
         document.getElementById('mark-read-foot-btn').addEventListener('click', toggleDone);
+        document.getElementById('float-read-btn').addEventListener('click', toggleDone);
 
-        document.getElementById('chap-quiz-cta').addEventListener('click', () => {
+        const openTopicQuiz = () => {
           currentPracticeMode = 'quiz';
           currentQuizFilter = topic.id;
           startQuiz(topic.id);
           switchTab('practice');
+        };
+        document.getElementById('top-quiz-btn').addEventListener('click', openTopicQuiz);
+        document.getElementById('chap-quiz-cta').addEventListener('click', openTopicQuiz);
+        document.getElementById('float-quiz-btn').addEventListener('click', openTopicQuiz);
+
+        document.getElementById('float-lab-btn').addEventListener('click', () => {
+          currentLabMode = 'sims';
+          currentLabSimId = meta.simId;
+          switchTab('lab');
         });
+
+        const floatNext = document.getElementById('float-next-btn');
+        if (floatNext && nextTopic) {
+          floatNext.addEventListener('click', () => {
+            markChapterRead(topic.id);
+            activeChapterId = nextTopic.id;
+            renderReadView();
+            window.scrollTo({ top: 0, behavior: 'instant' });
+          });
+        }
 
         viewRead.querySelectorAll('.nav-chap-btn').forEach(btn => {
           btn.addEventListener('click', () => {
