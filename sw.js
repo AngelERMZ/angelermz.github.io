@@ -1,4 +1,4 @@
-const CACHE_NAME = 'fincen-ec8131-v3';
+const CACHE_NAME = 'fincen-ec8131-v5';
 const ASSETS = [
   './',
   './index.html',
@@ -21,6 +21,24 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
+  const reqUrl = new URL(event.request.url);
+  const isHtmlNav = event.request.mode === 'navigate' || reqUrl.pathname.endsWith('/') || reqUrl.pathname.endsWith('index.html');
+
+  if (isHtmlNav) {
+    event.respondWith(
+      fetch(event.request, { cache: 'no-cache' })
+        .then((networkRes) => {
+          if (networkRes && networkRes.status === 200) {
+            const copy = networkRes.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
+          }
+          return networkRes;
+        })
+        .catch(() => caches.match(event.request).then((c) => c || caches.match('./index.html')))
+    );
+    return;
+  }
+
   event.respondWith(
     caches.match(event.request).then((cached) => {
       const fetchPromise = fetch(event.request)

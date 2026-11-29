@@ -6,7 +6,8 @@
   <!-- Compatibilidad PWA multi-generación iOS (iOS 15 – iOS 26.7.3 – iOS 27+) -->
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="color-scheme" content="light dark" id="color-scheme-meta" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" id="apple-status-bar-meta" />
   <meta name="apple-mobile-web-app-title" content="FinCen" />
   <meta name="application-name" content="FinCen" />
   <meta name="format-detection" content="telephone=no" />
@@ -14,26 +15,55 @@
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='26' fill='%2318181B'/%3E%3Ctext x='64' y='84' text-anchor='middle' font-family='Georgia,serif' font-weight='700' font-size='56' fill='%23FAF8F5'%3EFC%3C/text%3E%3Crect x='26' y='98' width='76' height='6' rx='3' fill='%23D95D24'/%3E%3C/svg%3E" />
   <link rel="apple-touch-icon" id="apple-touch-icon-link" href="" />
-  <title>FinCen — Cuaderno Interactivo de Finanzas II · FACES UC</title>
+  <title>FinCen: Cuaderno Interactivo de Finanzas II (EC8131)</title>
 
-  <!-- Detección estricta de iOS 26+ / macOS 26 Tahoe+ (Liquid Glass) antes del primer pintado -->
+  <!-- Detección iOS 26+ / macOS 26 Tahoe+ (supera el freeze UA OS 18_7) + sincronización inmediata de tema y barra de estado -->
   <script>
     (function () {
       var ua = navigator.userAgent || '';
-      var isApple = /iPhone|iPad|iPod|Macintosh/.test(ua);
-      var osMatch = ua.match(/(?:iPhone|CPU|iPad) OS (\d+)[_\.]/);
+      var isIOS = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+      var isAppleSafari = /Macintosh/.test(ua) && /Safari/.test(ua) && !/Chrome|CriOS|FxiOS|EdgiOS|OPiOS/.test(ua);
+      var isStandalone = Boolean(window.navigator.standalone) ||
+        (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
       var verMatch = ua.match(/Version\/(\d+)\./);
-      var major = 0;
-      if (osMatch) {
-        major = parseInt(osMatch[1], 10);
-      } else if (isApple && verMatch && /Safari/.test(ua) && !/Chrome|CriOS|FxiOS|EdgiOS/.test(ua)) {
-        major = parseInt(verMatch[1], 10);
+      var osMatch = ua.match(/(?:iPhone|CPU|iPad) OS (\d+)[_\.]/);
+      var verNum = verMatch ? parseInt(verMatch[1], 10) : 0;
+      var osNum = osMatch ? parseInt(osMatch[1], 10) : 0;
+      var hasWebKit26 = false;
+      try {
+        if (typeof CSS !== 'undefined' && typeof CSS.supports === 'function') {
+          hasWebKit26 = CSS.supports('position-area', 'top right') ||
+            CSS.supports('animation-timeline', 'scroll()') ||
+            CSS.supports('color', 'contrast-color(#000)');
+        }
+      } catch (e) {}
+      var major = verNum >= 26 ? verNum : Math.max(verNum, osNum);
+      if ((isIOS || isAppleSafari) && hasWebKit26 && major < 26) {
+        major = 26;
       }
-      var isLiquidGlass = major >= 26;
+      var isLiquidGlass = Boolean((isIOS || isAppleSafari) && (major >= 26 || hasWebKit26));
       if (isLiquidGlass) {
         document.documentElement.classList.add('ios-liquid-glass');
       }
-      window.__FINCEN_OS__ = { major: major, isLiquidGlass: isLiquidGlass };
+
+      var dark = false;
+      try {
+        var raw = localStorage.getItem('fincen_state_v3') || localStorage.getItem('fincen_state_v2');
+        if (raw) dark = Boolean(JSON.parse(raw).darkMode);
+        else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) dark = true;
+      } catch (e) {}
+      var bg = dark ? '#151412' : '#FAF8F5';
+      if (dark) document.documentElement.classList.add('dark');
+      document.documentElement.style.backgroundColor = bg;
+      document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
+      var tm = document.getElementById('theme-color-meta');
+      if (tm) tm.setAttribute('content', bg);
+      var sb = document.getElementById('apple-status-bar-meta');
+      if (sb) sb.setAttribute('content', dark ? 'black-translucent' : 'default');
+      var cs = document.getElementById('color-scheme-meta');
+      if (cs) cs.setAttribute('content', dark ? 'dark' : 'light');
+
+      window.__FINCEN_OS__ = { major: major, isLiquidGlass: isLiquidGlass, isIOS: isIOS, isStandalone: isStandalone };
     })();
   </script>
 
@@ -236,7 +266,7 @@
       justify-content: center;
     }
 
-    /* Barra inferior clásica (iOS < 26 y navegadores no Tahoe) */
+    /* Barra inferior clásica (iOS < 26 y navegadores estándar) */
     #bottom-nav {
       position: fixed;
       bottom: 0;
@@ -250,6 +280,12 @@
       padding: 6px 10px max(8px, var(--safe-bottom)) 10px;
     }
 
+    .glass-cluster {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
     .tab-btn {
       border-radius: 9999px;
       padding: 5px 4px;
@@ -258,30 +294,61 @@
 
     /* ============================================================
        2B. POLISH EXCLUSIVO iOS 26+ / TAHOE (html.ios-liquid-glass)
-       Solo se activa si el detector confirma iOS/macOS 26 o superior
+       Solo se activa cuando el navegador/PWA corre en iOS/macOS 26+
        ============================================================ */
     html.ios-liquid-glass #masthead {
-      background: transparent;
+      background: linear-gradient(to bottom, rgba(250, 248, 245, 0.78) 0%, rgba(250, 248, 245, 0.28) 72%, rgba(250, 248, 245, 0) 100%);
       border-bottom-color: transparent;
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+    html.dark.ios-liquid-glass #masthead {
+      background: linear-gradient(to bottom, rgba(21, 20, 18, 0.80) 0%, rgba(21, 20, 18, 0.30) 72%, rgba(21, 20, 18, 0) 100%);
+    }
+
+    html.ios-liquid-glass .glass-cluster {
+      padding: 3px;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.36);
+      border: 1px solid rgba(255, 255, 255, 0.84);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.94);
+      -webkit-backdrop-filter: blur(22px) saturate(190%) brightness(1.04);
+      backdrop-filter: blur(22px) saturate(190%) brightness(1.04);
+    }
+    html.dark.ios-liquid-glass .glass-cluster {
+      background: rgba(38, 36, 33, 0.42);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.44), inset 0 1px 0 rgba(255, 255, 255, 0.26);
+      -webkit-backdrop-filter: blur(22px) saturate(190%) brightness(1.10);
+      backdrop-filter: blur(22px) saturate(190%) brightness(1.10);
+    }
+
+    html.ios-liquid-glass .glass-cluster .ui-pill,
+    html.ios-liquid-glass .glass-cluster .ui-circle {
+      background: transparent;
+      border-color: transparent;
+      box-shadow: none;
       -webkit-backdrop-filter: none;
       backdrop-filter: none;
     }
 
     html.ios-liquid-glass .ui-pill,
     html.ios-liquid-glass .ui-circle {
-      background: rgba(255, 255, 255, 0.56);
-      border: 1px solid rgba(255, 255, 255, 0.72);
-      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.85);
-      -webkit-backdrop-filter: saturate(200%) blur(24px);
-      backdrop-filter: saturate(200%) blur(24px);
+      background: rgba(255, 255, 255, 0.36);
+      border: 1px solid rgba(255, 255, 255, 0.84);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.94);
+      -webkit-backdrop-filter: blur(22px) saturate(190%) brightness(1.04);
+      backdrop-filter: blur(22px) saturate(190%) brightness(1.04);
       color: var(--text-primary);
     }
 
     html.dark.ios-liquid-glass .ui-pill,
     html.dark.ios-liquid-glass .ui-circle {
-      background: rgba(38, 36, 33, 0.58);
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+      background: rgba(38, 36, 33, 0.42);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.44), inset 0 1px 0 rgba(255, 255, 255, 0.26);
+      -webkit-backdrop-filter: blur(22px) saturate(190%) brightness(1.10);
+      backdrop-filter: blur(22px) saturate(190%) brightness(1.10);
       color: var(--text-primary);
     }
 
@@ -290,30 +357,32 @@
       left: 14px;
       right: 14px;
       border-radius: 9999px;
-      border: 1px solid rgba(255, 255, 255, 0.74);
-      background: rgba(255, 255, 255, 0.62);
-      box-shadow: 0 12px 34px rgba(0, 0, 0, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.88);
-      -webkit-backdrop-filter: saturate(210%) blur(28px);
-      backdrop-filter: saturate(210%) blur(28px);
+      border: 1px solid rgba(255, 255, 255, 0.84);
+      background: rgba(255, 255, 255, 0.36);
+      box-shadow: 0 12px 34px rgba(0, 0, 0, 0.11), inset 0 1px 0 rgba(255, 255, 255, 0.94);
+      -webkit-backdrop-filter: blur(24px) saturate(195%) brightness(1.05);
+      backdrop-filter: blur(24px) saturate(195%) brightness(1.05);
       padding: 5px 6px;
     }
 
     html.dark.ios-liquid-glass #bottom-nav {
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      background: rgba(34, 33, 30, 0.64);
-      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.52), inset 0 1px 0 rgba(255, 255, 255, 0.17);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(34, 32, 29, 0.42);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.54), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+      -webkit-backdrop-filter: blur(24px) saturate(195%) brightness(1.10);
+      backdrop-filter: blur(24px) saturate(195%) brightness(1.10);
     }
 
     html.ios-liquid-glass .tab-btn.is-active {
       background: rgba(24, 24, 27, 0.08);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7);
     }
     html.dark.ios-liquid-glass .tab-btn.is-active {
-      background: rgba(255, 255, 255, 0.13);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
+      background: rgba(255, 255, 255, 0.14);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24);
     }
 
-    /* Cápsula flotante de lectura estilo Screenshot 1 */
+    /* Cápsula flotante de lectura estilo Substack */
     #article-float-bar {
       position: fixed;
       bottom: calc(68px + var(--safe-bottom));
@@ -332,22 +401,28 @@
 
     html.ios-liquid-glass #article-float-bar {
       bottom: calc(74px + var(--safe-bottom));
-      background: rgba(255, 255, 255, 0.58);
-      border: 1px solid rgba(255, 255, 255, 0.75);
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.85);
-      -webkit-backdrop-filter: saturate(200%) blur(26px);
-      backdrop-filter: saturate(200%) blur(26px);
+      background: rgba(255, 255, 255, 0.38);
+      border: 1px solid rgba(255, 255, 255, 0.85);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.94);
+      -webkit-backdrop-filter: blur(24px) saturate(195%) brightness(1.05);
+      backdrop-filter: blur(24px) saturate(195%) brightness(1.05);
     }
 
     html.dark.ios-liquid-glass #article-float-bar {
-      background: rgba(34, 33, 30, 0.62);
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+      background: rgba(34, 32, 29, 0.44);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.52), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+      -webkit-backdrop-filter: blur(24px) saturate(195%) brightness(1.10);
+      backdrop-filter: blur(24px) saturate(195%) brightness(1.10);
     }
 
     html.ios-liquid-glass .main-scroll {
-      padding-bottom: calc(130px + var(--safe-bottom));
+      padding-bottom: calc(134px + var(--safe-bottom));
     }
+
+    /* Escala de lectura adaptable (Aa) */
+    .article-prose[data-scale="sm"] p { font-size: 15.8px; line-height: 1.66; }
+    .article-prose[data-scale="lg"] p { font-size: 19.2px; line-height: 1.76; }
 
     /* ============================================================
        3. HOME SUBSTACK: TOPIC STORIES ROW & EDITORIAL FEED
@@ -783,8 +858,8 @@
     .py-0\.5 { padding-top: 2px; padding-bottom: 2px; } .py-1 { padding-top: 4px; padding-bottom: 4px; }
     .py-1\.5 { padding-top: 6px; padding-bottom: 6px; } .py-2 { padding-top: 8px; padding-bottom: 8px; }
     .py-2\.5 { padding-top: 10px; padding-bottom: 10px; } .py-3 { padding-top: 12px; padding-bottom: 12px; }
-    .py-3\.5 { padding-top: 14px; padding-bottom: 14px; } .py-4 { padding-top: 16px; padding-bottom: 16px; }
-    .pt-2 { padding-top: 8px; } .pt-3 { padding-top: 12px; } .pt-4 { padding-top: 16px; } .pt-5 { padding-top: 20px; } .pb-3 { padding-bottom: 12px; } .pb-4 { padding-bottom: 16px; } .pb-5 { padding-bottom: 20px; }
+    .py-3\.5 { padding-top: 14px; padding-bottom: 14px; } .py-4 { padding-top: 16px; padding-bottom: 16px; } .py-10 { padding-top: 40px; padding-bottom: 40px; }
+    .pt-2 { padding-top: 8px; } .pt-3 { padding-top: 12px; } .pt-4 { padding-top: 16px; } .pt-5 { padding-top: 20px; } .pb-1 { padding-bottom: 4px; } .pb-3 { padding-bottom: 12px; } .pb-4 { padding-bottom: 16px; } .pb-5 { padding-bottom: 20px; }
     .mt-0\.5 { margin-top: 2px; } .mt-1 { margin-top: 4px; } .mt-1\.5 { margin-top: 6px; }
     .mt-2 { margin-top: 8px; } .mt-2\.5 { margin-top: 10px; } .mt-3 { margin-top: 12px; }
     .mt-3\.5 { margin-top: 14px; } .mt-4 { margin-top: 16px; } .mt-5 { margin-top: 20px; }
@@ -837,7 +912,7 @@
               <span class="serif-title font-bold text-[18px] leading-none">FinCen</span>
               <span class="px-2 py-0.5 rounded-full text-[10px] font-bold" style="background-color: var(--accent-editorial-soft); color: var(--accent-editorial);">EC8131</span>
             </div>
-            <p class="text-[11px] font-medium text-secondary mt-0.5 truncate">Finanzas II · FACES UC</p>
+            <p class="text-[11px] font-medium text-secondary mt-0.5 truncate">Finanzas Corporativas II</p>
           </div>
         </button>
 
@@ -848,8 +923,14 @@
           <button data-tab="syllabus" class="desk-nav-btn">Programa</button>
         </nav>
 
-        <div class="flex items-center gap-1.5 shrink-0">
-          <button id="mastery-pill" class="tap-btn ui-pill px-3 py-1.5 text-[11.5px] font-semibold tabular-nums" title="Tu avance">
+        <div class="glass-cluster shrink-0">
+          <button id="global-search-btn" aria-label="Buscar tema o fórmula" title="Buscar tema o fórmula" class="tap-btn ui-circle">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+          </button>
+          <button id="mastery-pill" class="tap-btn ui-pill px-2.5 py-1.5 text-[11.5px] font-semibold tabular-nums" title="Tu avance">
             <span id="mastery-text">0/8</span>
           </button>
           <button id="ios-install-btn" aria-label="Instalar en iOS" title="Agregar a pantalla de inicio en iOS" class="tap-btn ui-circle">
@@ -934,6 +1015,21 @@
           <button id="confirm-reset-yes" class="tap-btn w-full py-3.5 text-[15px] font-semibold bg-surface" style="color: var(--accent-red);">Sí, reiniciar todo</button>
         </div>
         <button id="confirm-reset-no" class="tap-btn card-surface w-full py-3.5 rounded-2xl text-[15px] font-semibold" style="color: var(--accent-blue);">Cancelar</button>
+      </div>
+    </div>
+
+    <!-- MODAL BÚSQUEDA RÁPIDA GLOBAL -->
+    <div id="search-modal" class="hidden fixed inset-0 z-50 flex items-start justify-center p-4" style="padding-top: max(22px, var(--safe-top)); background: rgba(0,0,0,0.48); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);">
+      <div class="w-full flex flex-col gap-2.5 animate-reveal" style="max-width: 520px;">
+        <div class="card-surface rounded-3xl p-4">
+          <div class="flex items-center gap-2 pb-3 border-b border-subtle">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--text-tertiary)" stroke-width="2.2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+            <input id="global-search-input" type="text" placeholder="Buscar temas, Markowitz, PVGO, Fisher, derechos..."
+              class="w-full bg-surface text-primary text-base" style="border:none; outline:none; font-size:16px;" />
+            <button id="search-modal-close" class="tap-btn px-2.5 py-1 rounded-full text-xs font-semibold bg-subtle text-secondary">Cerrar</button>
+          </div>
+          <div id="global-search-results" class="mt-3 flex flex-col gap-2" style="max-height: 58vh; overflow-y: auto;"></div>
+        </div>
       </div>
     </div>
 
@@ -1023,7 +1119,7 @@
         { id: 'Mar52', short: 'Markowitz (1952)', cite: 'Markowitz, H. (1952). Portfolio Selection. The Journal of Finance, 7(1), 77–91.', topics: ['T5'], focus: 'Modelo media-varianza, matriz de covarianzas, diversificación y frontera eficiente.' },
         { id: 'MM61', short: 'Modigliani y Miller (1961)', cite: 'Modigliani, F. y Miller, M. H. (1961). Dividend Policy, Growth, and the Valuation of Shares. The Journal of Business, 34(4), 411–433.', topics: ['T6', 'T7'], focus: 'Irrelevancia de dividendos en mercados perfectos, dividendo casero y descomposición PVGO.' },
         { id: 'RWJ22', short: 'Ross, Westerfield y Jordan (2022)', cite: 'Ross, S. A., Westerfield, R. W. y Jordan, B. D. (2022). Fundamentals of Corporate Finance (13.ª ed., ISE). McGraw-Hill.', topics: ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'T8', 'T9'], focus: 'Flujo de efectivo operativo, ecuación de Fisher, riesgo de tasas en bonos, DDM multietapa y WACC.' },
-        { id: 'UC26', short: 'FACES-UC · Programa EC8131 (2026)', cite: 'Universidad de Carabobo, FACES, Escuela de Economía. (2026). Programa de la Asignatura Finanzas II (Código EC8131). Cátedra de Finanzas y Proyectos Económicos.', topics: ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'T8', 'T9'], focus: 'Estructura curricular oficial Unidades II a V, objetivos terminales y competencias analíticas.' },
+        { id: 'EC26', short: 'Programa Analítico EC8131 (2026)', cite: 'Plan de Estudio de Finanzas Corporativas II (Código EC8131). Estructura curricular de Unidades II a V.', topics: ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'T8', 'T9'], focus: 'Estructura curricular de Unidades II a V, objetivos terminales y competencias analíticas.' },
         { id: 'VHW10', short: 'Van Horne y Wachowicz (2010)', cite: 'Van Horne, J. C. y Wachowicz, J. M. (2010). Fundamentos de Administración Financiera (13.ª ed.). Pearson Educación.', topics: ['T2', 'T4', 'T7', 'T8', 'T9'], focus: 'Cinco definiciones de valor, apalancamiento total, análisis de indiferencia UAII–UPA y acciones preferentes.' },
         { id: 'WB94', short: 'Weston y Brigham (1994)', cite: 'Weston, J. F. y Brigham, E. F. (1994). Fundamentos de Administración Financiera (10.ª ed.). McGraw-Hill.', topics: ['T2', 'T3', 'T4', 'T6', 'T7', 'T8', 'T9'], focus: 'Puntos de ruptura del CMC, convergencia de bonos, crecimiento supernormal, derechos y préstamos a plazo.' },
         { id: 'WC95', short: 'Weston y Copeland (1995)', cite: 'Weston, J. F. y Copeland, T. E. (1995). Finanzas en Administración (9.ª ed.). McGraw-Hill.', topics: ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'T8', 'T9'], focus: 'Equilibrio CML/SML, carteras ineficientes, fórmulas de derechos de suscripción, votación acumulativa y reembolso de bonos.' }
@@ -1054,7 +1150,7 @@
               type: 'html',
               html: `
                 <h3 class="no-rule">1. De la función de costos al Punto de Equilibrio Operativo</h3>
-                <p>Toda empresa transforma ingresos por ventas en beneficios pasando por dos filtros de rigidez: primero los <strong>costos fijos operativos (CF)</strong> —alquileres, nómina administrativa, depreciación de maquinaria— y luego las <strong>cargas financieras fijas</strong> —intereses y dividendos preferentes—. La planeación financiera consiste precisamente en gobernar esa estructura antes de que llegue una recesión.</p>
+                <p>Toda empresa transforma ingresos por ventas en beneficios pasando por dos filtros de rigidez: primero los <strong>costos fijos operativos (CF)</strong> (alquileres, nómina administrativa, depreciación de maquinaria) y luego las <strong>cargas financieras fijas</strong> (intereses y dividendos preferentes). La planeación financiera consiste precisamente en gobernar esa estructura antes de que llegue una recesión.</p>
                 <p>Cada unidad vendida al precio <em>P</em> genera un <strong>margen de contribución unitario (P &minus; CV<sub>u</sub>)</strong>. Ese excedente se destina íntegramente a cubrir los costos fijos hasta alcanzar el <strong>Punto de Equilibrio Operativo (Q<sub>PE</sub>)</strong>, nivel mínimo en el que la Utilidad Antes de Intereses e Impuestos (<strong>UAII</strong>) es exactamente cero:</p>
                 ${mathBlock(
                   eqStack(
@@ -1156,11 +1252,11 @@
                 ${finTable(
                   ['Concepto del Flujo Incremental', 'Año 0', 'Años 1 a 3 (c/u)', 'Año 4 (Terminal)'],
                   [
-                    { cells: ['Costo máquina nueva + Venta neta vieja*', '−$73.000', '—', '—'] },
-                    { cells: ['Variación Capital de Trabajo Neto (ΔCTN)', '−$8.000', '—', '+$8.000 (Recup.)'] },
-                    { cells: ['Ahorro operativo neto: +$30.000 × (1 − 0,30)', '—', '+$21.000', '+$21.000'] },
-                    { cells: ['Escudo fiscal ΔDep: ($25.000 − $5.000) × 0,30', '—', '+$6.000', '+$6.000'] },
-                    { cells: ['Salvamento neto máquina nueva: $12.000 × (1 − 0,30)', '—', '—', '+$8.400'] },
+                    { cells: ['Costo máquina nueva + Venta neta vieja*', '−$73.000', '$0', '$0'] },
+                    { cells: ['Variación Capital de Trabajo Neto (ΔCTN)', '−$8.000', '$0', '+$8.000 (Recup.)'] },
+                    { cells: ['Ahorro operativo neto: +$30.000 × (1 − 0,30)', '$0', '+$21.000', '+$21.000'] },
+                    { cells: ['Escudo fiscal ΔDep: ($25.000 − $5.000) × 0,30', '$0', '+$6.000', '+$6.000'] },
+                    { cells: ['Salvamento neto máquina nueva: $12.000 × (1 − 0,30)', '$0', '$0', '+$8.400'] },
                     { hi: true, cells: ['Flujo de Caja Incremental Neto', '−$81.000', '+$27.000', '+$43.400'] }
                   ]
                 )}
@@ -1232,7 +1328,7 @@
                   <li><strong>Estructura Financiera:</strong> Abarca <strong>todo el lado derecho del balance</strong> (pasivos circulantes espontáneos o bancarios de corto plazo + deuda a largo plazo + acciones preferentes + patrimonio común).</li>
                   <li><strong>Estructura de Capital:</strong> Es el subconjunto formado exclusivamente por las <strong>fuentes de financiamiento permanente a largo plazo</strong> (deuda LP, acciones preferentes y capital común). Es la base sobre la que se calcula el WACC.</li>
                 </ul>
-                <p>¿Existe una mezcla óptima entre deuda y patrimonio? Modigliani y Miller (1958) probaron que en un mundo sin impuestos ni fricciones la estructura es irrelevante. Pero al introducir el Impuesto Sobre la Renta corporativo (<em>T</em>), los intereses de la deuda son deducibles y generan un <strong>escudo fiscal</strong> que abarata el financiamiento. Sin embargo, endeudarse en exceso dispara la probabilidad de insolvencia, honorarios legales de quiebra, pérdida de clientes/proveedores y conflictos de agencia entre accionistas y acreedores. La <strong>Teoría del Trade-Off</strong> establece que la estructura óptima —donde el WACC alcanza su mínimo y el valor de la empresa <em>V<sub>L</sub></em> su máximo— ocurre donde el beneficio marginal del escudo fiscal iguala al costo marginal de dificultad financiera:</p>
+                <p>¿Existe una mezcla óptima entre deuda y patrimonio? Modigliani y Miller (1958) probaron que en un mundo sin impuestos ni fricciones la estructura es irrelevante. Pero al introducir el Impuesto Sobre la Renta corporativo (<em>T</em>), los intereses de la deuda son deducibles y generan un <strong>escudo fiscal</strong> que abarata el financiamiento. Sin embargo, endeudarse en exceso dispara la probabilidad de insolvencia, honorarios legales de quiebra, pérdida de clientes/proveedores y conflictos de agencia entre accionistas y acreedores. La <strong>Teoría del Trade-Off</strong> establece que la estructura óptima (donde el WACC alcanza su mínimo y el valor de la empresa <em>V<sub>L</sub></em> su máximo) ocurre donde el beneficio marginal del escudo fiscal iguala al costo marginal de dificultad financiera:</p>
                 ${mathBlock(
                   `<i>V</i><sub>L</sub> = <i>V</i><sub>U</sub> + VP(Escudo Fiscal) &minus; VP(Costos de Dificultad Financiera)`,
                   ['VL: Valor firma apalancada', 'VU: Valor firma 100% patrimonio']
@@ -1268,7 +1364,7 @@
                 ${mathBlock(
                   `PR<sub>fuente</sub> = ${frac('Fondos disponibles de la fuente barata', 'Ponderación objetivo de esa fuente (<i>w</i><sub>i</sub>)')}`
                 )}
-                <p><strong>Ejemplo clásico de cátedra:</strong> Supón una estructura meta con <strong>40% deuda</strong> y <strong>60% capital común</strong>, donde k<sub>di</sub> = 6%, k<sub>s</sub> = 14% y k<sub>e</sub> = 16%. La firma espera generar $1.000.000 de utilidad neta y repartir el 40% en dividendos, quedándole <strong>$600.000 en utilidades retenidas</strong>. Entonces el salto ocurre en <strong>PR<sub>UR</sub> = $600.000 / 0,60 = $1.000.000</strong>:</p>
+                <p><strong>Ejemplo clásico de estudio:</strong> Supón una estructura meta con <strong>40% deuda</strong> y <strong>60% capital común</strong>, donde k<sub>di</sub> = 6%, k<sub>s</sub> = 14% y k<sub>e</sub> = 16%. La firma espera generar $1.000.000 de utilidad neta y repartir el 40% en dividendos, quedándole <strong>$600.000 en utilidades retenidas</strong>. Entonces el salto ocurre en <strong>PR<sub>UR</sub> = $600.000 / 0,60 = $1.000.000</strong>:</p>
                 ${finTable(
                   ['Tramo de Financiamiento Total', 'Fuente de Capital Común', 'Cálculo del CMC (WACC marginal)'],
                   [
@@ -1336,7 +1432,7 @@
                   ),
                   ['Si ρ < +1 ⇒ σ_p < wA·σA + wB·σB', 'Generalización N activos: manda la covarianza media']
                 )}
-                <p>Cuando escalamos de 2 a <em>N</em> activos, la varianza del portafolio tiene <em>N</em> términos de varianza individual (peso 1/<em>N</em>, que tiende a cero) y <em>N(N&minus;1)</em> términos de covarianza. Así desaparece el <strong>riesgo no sistemático (específico o diversificable)</strong> —huelgas, demandas, fallas de planta— y sobrevive únicamente el <strong>riesgo sistemático (de mercado o no diversificable)</strong> provocado por tasas de interés, inflación y ciclo macroeconómico.</p>
+                <p>Cuando escalamos de 2 a <em>N</em> activos, la varianza del portafolio tiene <em>N</em> términos de varianza individual (peso 1/<em>N</em>, que tiende a cero) y <em>N(N&minus;1)</em> términos de covarianza. Así desaparece el <strong>riesgo no sistemático (específico o diversificable)</strong> (huelgas, demandas, fallas de planta) y sobrevive únicamente el <strong>riesgo sistemático (de mercado o no diversificable)</strong> provocado por tasas de interés, inflación y ciclo macroeconómico.</p>
                 <p>En el plano riesgo-rendimiento <em>(&sigma;, E(R))</em>, el borde superior que nace en la <strong>Cartera de Mínima Varianza (MVP)</strong> y sube hacia la derecha conforma la <strong>Frontera Eficiente de Markowitz</strong>: ninguna cartera por debajo de ella es racional.</p>
               `
             },
@@ -1526,7 +1622,7 @@
                   { cells: ['Año 1 (D₁)', '$2,00 × 1,25 = $2,500', '1 / 1,15 = 0,8696', '$2,174'] },
                   { cells: ['Año 2 (D₂)', '$2,50 × 1,25 = $3,125', '1 / (1,15)² = 0,7561', '$2,363'] },
                   { cells: ['Horizonte P₂ (en t=2)', 'D₃ = 3,125×1,05 = 3,28125 → P₂ = 3,28125 / (0,15−0,05) = $32,8125', '1 / (1,15)² = 0,7561', '$24,811'] },
-                  { hi: true, cells: ['Precio Intrínseco P₀', 'Suma VP(D₁) + VP(D₂) + VP(P₂)', '—', '$29,35 / acción'] }
+                  { hi: true, cells: ['Precio Intrínseco P₀', 'Suma VP(D₁) + VP(D₂) + VP(P₂)', 'Desc. t = 0..2', '$29,35 / acción'] }
                 ]
               )}
               ${callout('orange', 'Error #1 en el Examen Diferido (Tema 7)', 'P₂ está parado en el año t = 2 (porque descuenta D₃, D₄, ... hacia t = 2). Por eso se descuenta entre (1 + k_s)² y <strong>nunca</strong> entre (1 + k_s)³.')}
@@ -1623,9 +1719,9 @@
               <p>Para financiar activos duraderos con pasivos de largo plazo, la firma dispone de dos grandes vías:</p>
               <ul class="bullet-list">
                 <li><strong>Préstamos a Plazo (Term Loans):</strong> Contratos privados directos con bancos o aseguradoras (plazo habitual de 2 a 10 años, amortizables en cuotas periódicas). Sus <strong>tres ventajas clásicas</strong> sobre una emisión pública de bonos son: <strong>rapidez</strong> de ejecución, <strong>menores costos de emisión</strong> (evita prospectos y comisiones públicas) y <strong>flexibilidad</strong> para renegociar cláusulas cara a cara ante cambios económicos.</li>
-                <li><strong>Bonos Corporativos:</strong> Pueden emitirse con garantía específica —<em>bonos hipotecarios</em> sobre inmuebles, <em>colaterales</em> sobre títulos financieros o <em>certificados fiduciarios de equipo</em>— o sin garantía física específica, conocidos como <strong>obligaciones quirografarias (<em>debentures</em>)</strong> y <em>obligaciones subordinadas</em> (que cobran después de la deuda senior). También existen bonos cupón cero, tasa flotante, convertibles en acciones y bonos de alto rendimiento/alto riesgo (<em>junk bonds</em>).</li>
+                <li><strong>Bonos Corporativos:</strong> Pueden emitirse con garantía específica (<em>bonos hipotecarios</em> sobre inmuebles, <em>colaterales</em> sobre títulos financieros o <em>certificados fiduciarios de equipo</em>) o sin garantía física específica, conocidos como <strong>obligaciones quirografarias (<em>debentures</em>)</strong> y <em>obligaciones subordinadas</em> (que cobran después de la deuda senior). También existen bonos cupón cero, tasa flotante, convertibles en acciones y bonos de alto rendimiento/alto riesgo (<em>junk bonds</em>).</li>
               </ul>
-              <p>Toda emisión pública de bonos se rige por un contrato maestro llamado <strong><em>Indenture</em></strong> custodiado por un fiduciario (<em>trustee</em>). Para reducir costos de agencia incluye <strong>cláusulas restrictivas (<em>covenants</em>)</strong> (razón de liquidez mínima, límites a dividendos o prohibición de pignorar activos a terceros), un <strong>Fondo de Amortización (<em>Sinking Fund</em>)</strong> que obliga a retirar bonos gradualmente —comprando en bolsa si cotizan bajo par o llamándolos a la par— y con frecuencia una <strong>cláusula de rescate (<em>Call Provision</em>)</strong> que permite al emisor redimir la deuda anticipadamente pagando una prima.</p>
+              <p>Toda emisión pública de bonos se rige por un contrato maestro llamado <strong><em>Indenture</em></strong> custodiado por un fiduciario (<em>trustee</em>). Para reducir costos de agencia incluye <strong>cláusulas restrictivas (<em>covenants</em>)</strong> (razón de liquidez mínima, límites a dividendos o prohibición de pignorar activos a terceros), un <strong>Fondo de Amortización (<em>Sinking Fund</em>)</strong> que obliga a retirar bonos gradualmente (comprando en bolsa si cotizan bajo par o llamándolos a la par) y con frecuencia una <strong>cláusula de rescate (<em>Call Provision</em>)</strong> que permite al emisor redimir la deuda anticipadamente pagando una prima.</p>
               ${callout('green', 'Evaluación del Reembolso de Bonos (Bond Refunding)', 'Si las tasas de interés de mercado caen fuerte respecto al cupón antiguo, la empresa evalúa rescatar los bonos viejos caros y emitir bonos nuevos baratos. Como explica Weston y Copeland (1995), se calcula como un VPN: la inversión inicial es la prima de rescate neta de impuestos más costos de flotación nuevos, y los ahorros anuales netos de intereses <em>(Cupón<sub>viejo</sub> &minus; Cupón<sub>nuevo</sub>)(1 &minus; T)</em> se descuentan exactamente al costo neto de la nueva deuda <strong>k<sub>di, nueva</sub></strong> (no al WACC, por su certeza contractual).')}
             `
           },
@@ -1733,9 +1829,9 @@
       const CFO_CASES = [
         {
           id: 'cfo-1',
-          title: 'Caso 1 · Siderúrgica Carabobo: Inflación, WACC y Ruptura',
+          title: 'Caso 1 · Siderúrgica Andina: Inflación, WACC y Ruptura',
           topics: 'Temas 2, 3 y 4 · Ross et al. (2022) & Weston y Brigham (1994)',
-          context: 'Asumes la Dirección Financiera de una planta metalmecánica en Valencia. La empresa proyecta Utilidades Retenidas de $1.200.000, mantiene estructura óptima 40% deuda / 60% capital común, enfrenta inflación esperada del 20% anual y evalúa automatizar hornos.',
+          context: 'Asumes la Dirección Financiera de una planta metalmecánica industrial. La empresa proyecta Utilidades Retenidas de $1.200.000, mantiene estructura óptima 40% deuda / 60% capital común, enfrenta inflación esperada del 20% anual y evalúa automatizar hornos.',
           steps: [
             { prompt: '1. Tu analista proyectó los flujos del horno en dólares reales constantes, pero los descontó con el WACC nominal del 33,2% obteniendo VPN = −$80.000. ¿Qué dictaminas?', choices: [{ label: 'Rechazar el proyecto de inmediato porque el VPN dio negativo.', ok: false, feedback: 'Viola la consistencia de Fisher al mezclar flujos reales con tasa nominal.' }, { label: 'Recalcular usando la tasa real exacta de Fisher: k_real = (1,332 / 1,20) − 1 = 11,0%.', ok: true, feedback: 'Correcto. Con k_real = 11,0% mantienes consistencia de poder adquisitivo y obtienes el verdadero VPN económico.' }] },
             { prompt: '2. El portafolio total de proyectos rentables requiere $2.400.000. Con $1.200.000 de Utilidades Retenidas y ws = 60%, ¿qué ocurre con el Costo Marginal de Capital?', choices: [{ label: 'El Punto de Ruptura ocurre en $2.000.000 ($1,2M / 0,60); los últimos $400.000 exigen emitir acciones nuevas (ke).', ok: true, feedback: 'Exacto. Debes verificar que la TIR del proyecto marginal supere el nuevo escalón del WACC con ke.' }, { label: 'No hay salto porque $1,2M cubre la mitad de $2,4M.', ok: false, feedback: 'Al mantener ws = 60%, $2,4M requieren $1,44M de patrimonio, superando los $1,20M internos.' }] }
@@ -1815,6 +1911,8 @@
         const defaults = {
           darkMode: false,
           readChapters: [],
+          bookmarks: [],
+          fontScale: 'md',
           inlineChecks: {},
           quizBest: {},
           cfoProgress: {},
@@ -1827,6 +1925,8 @@
             return {
               darkMode: Boolean(p.darkMode),
               readChapters: Array.isArray(p.readChapters) ? p.readChapters : [],
+              bookmarks: Array.isArray(p.bookmarks) ? p.bookmarks : [],
+              fontScale: ['sm', 'md', 'lg'].includes(p.fontScale) ? p.fontScale : 'md',
               inlineChecks: p.inlineChecks && typeof p.inlineChecks === 'object' ? p.inlineChecks : {},
               quizBest: p.quizBest && typeof p.quizBest === 'object' ? p.quizBest : {},
               cfoProgress: p.cfoProgress && typeof p.cfoProgress === 'object' ? p.cfoProgress : {},
@@ -1845,6 +1945,7 @@
       /* Estado de navegación */
       let currentTab = 'read';
       let currentReadMode = 'index'; // 'index' | 'article'
+      let currentFeedFilter = 'all'; // 'all' | 'unread' | 'saved'
       let activeChapterId = 'T5';
       let currentLabMode = 'sims';
       let currentLabSimId = 'sim-t5-frontier';
@@ -1869,10 +1970,15 @@
       const toastPill = document.getElementById('toast-pill');
       const toastText = document.getElementById('toast-text');
       const themeColorMeta = document.getElementById('theme-color-meta');
+      const statusBarMeta = document.getElementById('apple-status-bar-meta');
+      const colorSchemeMeta = document.getElementById('color-scheme-meta');
       const iconMoon = document.getElementById('icon-moon');
       const iconSun = document.getElementById('icon-sun');
       const confirmModal = document.getElementById('confirm-modal');
       const iosModal = document.getElementById('ios-modal');
+      const searchModal = document.getElementById('search-modal');
+      const globalSearchInput = document.getElementById('global-search-input');
+      const globalSearchResults = document.getElementById('global-search-results');
       const pwaStatusPill = document.getElementById('pwa-status-pill');
 
       function showToast(msg) {
@@ -1895,18 +2001,30 @@
         }
       }
 
-      function applyTheme() {
-        if (state.darkMode) {
-          document.documentElement.classList.add('dark');
-          iconMoon.classList.add('hidden');
-          iconSun.classList.remove('hidden');
-          themeColorMeta.setAttribute('content', '#151412');
+      function toggleBookmark(topicId) {
+        const idx = state.bookmarks.indexOf(topicId);
+        if (idx === -1) {
+          state.bookmarks.push(topicId);
+          showToast(`Guardado para repasar (${TOPICS.find(t => t.id === topicId).short})`);
         } else {
-          document.documentElement.classList.remove('dark');
-          iconMoon.classList.remove('hidden');
-          iconSun.classList.add('hidden');
-          themeColorMeta.setAttribute('content', '#FAF8F5');
+          state.bookmarks.splice(idx, 1);
+          showToast('Eliminado de guardados');
         }
+        saveState();
+      }
+
+      function applyTheme() {
+        const dark = Boolean(state.darkMode);
+        const bg = dark ? '#151412' : '#FAF8F5';
+        document.documentElement.classList.toggle('dark', dark);
+        document.documentElement.style.backgroundColor = bg;
+        document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
+        if (document.body) document.body.style.backgroundColor = bg;
+        iconMoon.classList.toggle('hidden', dark);
+        iconSun.classList.toggle('hidden', !dark);
+        if (themeColorMeta) themeColorMeta.setAttribute('content', bg);
+        if (colorSchemeMeta) colorSchemeMeta.setAttribute('content', dark ? 'dark' : 'light');
+        if (statusBarMeta) statusBarMeta.setAttribute('content', dark ? 'black-translucent' : 'default');
       }
 
       document.getElementById('dark-mode-toggle').addEventListener('click', () => {
@@ -1936,6 +2054,58 @@
       });
       document.getElementById('ios-modal-close').addEventListener('click', () => iosModal.classList.add('hidden'));
       iosModal.addEventListener('click', (e) => { if (e.target === iosModal) iosModal.classList.add('hidden'); });
+
+      /* Búsqueda rápida global (Temas, Fórmulas y Conceptos) */
+      function renderGlobalSearch(query = '') {
+        const q = query.trim().toLowerCase();
+        const items = [];
+        TOPICS.forEach(t => {
+          const m = TOPIC_FEED_META[t.id];
+          if (!q || t.title.toLowerCase().includes(q) || t.subtitle.toLowerCase().includes(q) || m.hook.toLowerCase().includes(q) || t.short.toLowerCase().includes(q)) {
+            items.push({ kind: 'Tema', badge: t.short, title: t.title, sub: m.hook, action: () => { activeChapterId = t.id; currentReadMode = 'article'; switchTab('read'); } });
+          }
+        });
+        FORMULA_ATLAS.forEach(f => {
+          if (!q || f.name.toLowerCase().includes(q) || f.note.toLowerCase().includes(q) || f.topic.toLowerCase().includes(q)) {
+            items.push({ kind: 'Fórmula', badge: f.topic, title: f.name, sub: f.note, action: () => { currentLabMode = 'formulas'; currentFormulaQuery = f.name.split(' ')[0]; switchTab('lab'); } });
+          }
+        });
+        FLASHCARDS.forEach(fc => {
+          if (q && (fc.front.toLowerCase().includes(q) || fc.back.toLowerCase().includes(q))) {
+            items.push({ kind: 'Flashcard', badge: fc.topic, title: fc.front, sub: fc.back, action: () => { currentPracticeMode = 'flash'; flashTopicFilter = fc.topic; flashIndex = 0; switchTab('practice'); } });
+          }
+        });
+        const shown = items.slice(0, 10);
+        if (!shown.length) {
+          globalSearchResults.innerHTML = `<p class="text-[13px] text-secondary py-4 text-center">No hay coincidencias para «${query}».</p>`;
+          return;
+        }
+        globalSearchResults.innerHTML = shown.map((it, idx) => `
+          <button data-sr="${idx}" class="sr-item tap-btn w-full text-left p-3 rounded-xl bg-subtle border border-subtle">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[10.5px] font-bold uppercase tracking-wide" style="color: var(--accent-editorial);">${it.kind} · ${it.badge}</span>
+              <span class="text-[11px] text-tertiary">Abrir &rarr;</span>
+            </div>
+            <div class="text-[14px] font-bold text-primary mt-0.5">${it.title}</div>
+            <div class="text-[12px] text-secondary mt-0.5 truncate">${it.sub}</div>
+          </button>
+        `).join('');
+        globalSearchResults.querySelectorAll('.sr-item').forEach(btn => {
+          btn.addEventListener('click', () => {
+            searchModal.classList.add('hidden');
+            shown[Number(btn.dataset.sr)].action();
+          });
+        });
+      }
+
+      document.getElementById('global-search-btn').addEventListener('click', () => {
+        searchModal.classList.remove('hidden');
+        renderGlobalSearch(globalSearchInput.value);
+        setTimeout(() => globalSearchInput.focus(), 60);
+      });
+      document.getElementById('search-modal-close').addEventListener('click', () => searchModal.classList.add('hidden'));
+      searchModal.addEventListener('click', (e) => { if (e.target === searchModal) searchModal.classList.add('hidden'); });
+      globalSearchInput.addEventListener('input', (e) => renderGlobalSearch(e.target.value));
 
       /* ------------------------------------------------------------
          6. LOS 10 SIMULADORES INTERACTIVOS ESCOPADOS (LECTURA + LAB)
@@ -2236,7 +2406,7 @@
               const gaoEl = qEl('gao'), gafEl = qEl('gaf'), gacEl = qEl('gac'), bar = qEl('risk-bar'), lbl = qEl('risk-label');
               if (uaii <= 0 || uai <= 0) {
                 gaoEl.textContent = uaii <= 0 ? 'Pérdida' : `${(mcTotal / uaii).toFixed(2)}x`;
-                gafEl.textContent = uaii <= 0 ? '—' : 'Insolv.';
+                gafEl.textContent = uaii <= 0 ? 'N/A' : 'Insolv.';
                 gacEl.textContent = 'Crítico'; gacEl.style.color = 'var(--accent-red)';
                 bar.style.width = '100%'; bar.style.backgroundColor = 'var(--accent-red)';
                 lbl.textContent = uaii <= 0 ? 'Bajo PE Operativo' : 'No cubre intereses'; lbl.style.color = 'var(--accent-red)';
@@ -2685,9 +2855,15 @@
         articleFloatBar.classList.toggle('hidden', !inArticle);
 
         if (currentReadMode === 'index') {
+          const visibleTopics = TOPICS.filter(t => {
+            if (currentFeedFilter === 'unread') return !state.readChapters.includes(t.id);
+            if (currentFeedFilter === 'saved') return state.bookmarks.includes(t.id);
+            return true;
+          });
+
           viewRead.innerHTML = `
             <div class="animate-reveal">
-              <!-- Fila horizontal de Temas (estilo Topics/Stories de Substack) -->
+              <!-- Fila horizontal de Temas (estilo Substack) -->
               <div class="stories-row no-scrollbar" aria-label="Temas del programa">
                 ${TOPICS.map(t => {
                   const isRead = state.readChapters.includes(t.id);
@@ -2704,10 +2880,26 @@
                 }).join('')}
               </div>
 
+              <!-- Filtros del feed -->
+              <div class="flex items-center justify-between gap-2 pt-3 pb-1">
+                <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+                  ${[
+                    { id: 'all', label: `Todos (${TOPICS.length})` },
+                    { id: 'unread', label: `Pendientes (${TOPICS.length - state.readChapters.length})` },
+                    { id: 'saved', label: `Guardados (${state.bookmarks.length})` }
+                  ].map(f => {
+                    const active = currentFeedFilter === f.id;
+                    return `<button data-ffilter="${f.id}" class="feed-filter-btn tap-btn shrink-0 px-3 py-1 rounded-full text-[12px] font-semibold border"
+                      style="${active ? 'background-color: var(--text-primary); color: var(--bg-surface); border-color: var(--text-primary);' : 'background-color: var(--bg-surface); color: var(--text-secondary); border-color: var(--border-subtle);'}">${f.label}</button>`;
+                  }).join('')}
+                </div>
+              </div>
+
               <!-- Feed editorial continuo -->
               <div>
-                ${TOPICS.map(t => {
+                ${visibleTopics.length ? visibleTopics.map(t => {
                   const isRead = state.readChapters.includes(t.id);
+                  const isSaved = state.bookmarks.includes(t.id);
                   const meta = TOPIC_FEED_META[t.id];
                   return `
                     <article class="feed-post">
@@ -2723,7 +2915,7 @@
                               <span class="text-[13px] font-bold text-primary">${t.short} · ${t.unit}</span>
                               ${isRead ? '<span class="text-[11px] font-semibold" style="color: var(--accent-green);">✓ Leído</span>' : ''}
                             </div>
-                            <div class="text-[11px] text-tertiary">${t.readMin} de lectura · FACES-UC</div>
+                            <div class="text-[11px] text-tertiary">${t.readMin} de lectura · Economía VIII</div>
                           </div>
                         </div>
                         <button data-open-chap="${t.id}" class="open-chap-btn tap-btn text-[12.5px] font-semibold shrink-0" style="color: var(--accent-editorial);">
@@ -2743,24 +2935,42 @@
                       </div>
 
                       <!-- Acciones discretas estilo Substack -->
-                      <div class="mt-3 flex items-center gap-4 text-[12.5px] font-medium text-tertiary">
-                        <button data-open-chap="${t.id}" class="open-chap-btn tap-btn inline-flex items-center gap-1 text-secondary">
-                          <span>Abrir ensayo</span>
-                        </button>
-                        <button data-feed-lab="${meta.simId}" class="feed-lab-btn tap-btn inline-flex items-center gap-1 text-secondary">
-                          <span>Simulador</span>
-                        </button>
-                        <button data-feed-quiz="${t.id}" class="feed-quiz-btn tap-btn inline-flex items-center gap-1 text-secondary">
-                          <span>Quiz ${t.short}</span>
+                      <div class="mt-3 flex items-center justify-between gap-2 text-[12.5px] font-medium text-tertiary">
+                        <div class="flex items-center gap-4">
+                          <button data-open-chap="${t.id}" class="open-chap-btn tap-btn inline-flex items-center gap-1 text-secondary">
+                            <span>Abrir ensayo</span>
+                          </button>
+                          <button data-feed-lab="${meta.simId}" class="feed-lab-btn tap-btn inline-flex items-center gap-1 text-secondary">
+                            <span>Simulador</span>
+                          </button>
+                          <button data-feed-quiz="${t.id}" class="feed-quiz-btn tap-btn inline-flex items-center gap-1 text-secondary">
+                            <span>Quiz ${t.short}</span>
+                          </button>
+                        </div>
+                        <button data-bmark="${t.id}" class="feed-bmark-btn tap-btn text-[12px] font-semibold" style="color: ${isSaved ? 'var(--accent-editorial)' : 'var(--text-tertiary)'};">
+                          ${isSaved ? '★ Guardado' : '☆ Guardar'}
                         </button>
                       </div>
                     </article>
                   `;
-                }).join('')}
+                }).join('') : `
+                  <div class="py-10 text-center">
+                    <p class="text-[14px] font-semibold text-primary">No hay temas en este filtro todavía.</p>
+                    <button id="reset-feed-filter-btn" class="tap-btn mt-2 text-[13px] font-semibold" style="color: var(--accent-editorial);">Ver los ${TOPICS.length} temas &rarr;</button>
+                  </div>
+                `}
               </div>
             </div>
           `;
 
+          viewRead.querySelectorAll('.feed-filter-btn').forEach(btn => {
+            btn.addEventListener('click', () => { currentFeedFilter = btn.dataset.ffilter; renderReadView(); });
+          });
+          const rstF = document.getElementById('reset-feed-filter-btn');
+          if (rstF) rstF.addEventListener('click', () => { currentFeedFilter = 'all'; renderReadView(); });
+          viewRead.querySelectorAll('.feed-bmark-btn').forEach(btn => {
+            btn.addEventListener('click', () => { toggleBookmark(btn.dataset.bmark); renderReadView(); });
+          });
           viewRead.querySelectorAll('.open-chap-btn').forEach(btn => {
             btn.addEventListener('click', () => {
               activeChapterId = btn.dataset.openChap;
@@ -2795,6 +3005,7 @@
         const prevTopic = tIdx > 0 ? TOPICS[tIdx - 1] : null;
         const nextTopic = tIdx < TOPICS.length - 1 ? TOPICS[tIdx + 1] : null;
         const isRead = state.readChapters.includes(topic.id);
+        const isSaved = state.bookmarks.includes(topic.id);
 
         viewRead.innerHTML = `
           <div class="animate-reveal" style="padding-top: 4px;">
@@ -2806,6 +3017,9 @@
                 </svg>
               </button>
               <div class="flex items-center gap-2">
+                <button id="top-bmark-btn" class="tap-btn ui-pill px-3 py-1.5 text-xs font-semibold" style="color: ${isSaved ? 'var(--accent-editorial)' : 'var(--text-secondary)'};">
+                  ${isSaved ? '★' : '☆'}
+                </button>
                 <button id="mark-read-top-btn" class="tap-btn ui-pill px-3.5 py-1.5 text-xs font-bold"
                   style="${isRead ? 'color: var(--accent-green);' : 'color: var(--text-primary);'}">
                   ${isRead ? '✓ Leído' : 'Marcar leído'}
@@ -2828,7 +3042,7 @@
                     ${topic.num}
                   </div>
                   <div class="min-w-0">
-                    <div class="text-[12px] font-bold text-primary uppercase tracking-wide">Cátedra EC8131 · FACES UC</div>
+                    <div class="text-[12px] font-bold text-primary uppercase tracking-wide">Finanzas II · ${topic.short}</div>
                     <div class="text-[11px] text-tertiary truncate">${chap.authorLine}</div>
                   </div>
                 </div>
@@ -2836,7 +3050,7 @@
             </header>
 
             <!-- Cuerpo fluido del ensayo -->
-            <div class="article-prose">
+            <div class="article-prose" data-scale="${state.fontScale}">
               ${chap.blocks.map(b => {
                 if (b.type === 'html') return b.html;
                 if (b.type === 'sim') {
@@ -2918,9 +3132,11 @@
             ${isRead ? '✓ Leído' : '✓ Completar'}
           </button>
           <span style="opacity:0.25;">|</span>
-          <button id="float-lab-btn" class="tap-btn px-2.5 py-1 rounded-full text-[11.5px] font-semibold text-secondary">Lab</button>
+          <button id="float-font-btn" class="tap-btn px-2 py-1 rounded-full text-[11.5px] font-semibold text-secondary" title="Tamaño de letra">Aa</button>
           <span style="opacity:0.25;">|</span>
-          <button id="float-quiz-btn" class="tap-btn px-2.5 py-1 rounded-full text-[11.5px] font-semibold text-secondary">Quiz</button>
+          <button id="float-lab-btn" class="tap-btn px-2 py-1 rounded-full text-[11.5px] font-semibold text-secondary">Lab</button>
+          <span style="opacity:0.25;">|</span>
+          <button id="float-quiz-btn" class="tap-btn px-2 py-1 rounded-full text-[11.5px] font-semibold text-secondary">Quiz</button>
           ${nextTopic ? `<span style="opacity:0.25;">|</span><button id="float-next-btn" class="tap-btn px-2.5 py-1 rounded-full text-[11.5px] font-bold" style="color: var(--accent-editorial);">${nextTopic.short} &rarr;</button>` : ''}
         `;
 
@@ -2930,6 +3146,20 @@
           currentReadMode = 'index';
           renderReadView();
           window.scrollTo({ top: 0, behavior: 'instant' });
+        });
+
+        document.getElementById('top-bmark-btn').addEventListener('click', () => {
+          toggleBookmark(topic.id);
+          renderReadView();
+        });
+
+        document.getElementById('float-font-btn').addEventListener('click', () => {
+          const order = ['sm', 'md', 'lg'];
+          state.fontScale = order[(order.indexOf(state.fontScale) + 1) % order.length];
+          saveState();
+          renderReadView();
+          const labels = { sm: 'Letra compacta', md: 'Letra estándar', lg: 'Letra amplia' };
+          showToast(labels[state.fontScale]);
         });
 
         const toggleDone = () => { markChapterRead(topic.id); renderReadView(); };
@@ -3090,7 +3320,7 @@
           const presets = [
             { id: 'ALL', label: `Examen Completo · Temas 2 al 9 (${QUIZ_QUESTIONS.length} preguntas)` },
             { id: 'U45', label: 'Bloque Temas 7, 8 y 9 (Valuación, Acciones y Deuda LP)' },
-            { id: 'DIF', label: 'Simulacro Examen Diferido UC (Temas 3, 4 y 7)' },
+            { id: 'DIF', label: 'Simulacro Parcial Integral (Temas 3, 4 y 7)' },
             ...TOPICS.map(t => ({ id: t.id, label: `${t.short}: ${t.title}` }))
           ];
 
@@ -3272,7 +3502,7 @@
               </div>
               ${activeQuiz.selected !== null ? `
                 <div class="mt-4 p-3.5 rounded-xl text-[13px] leading-relaxed animate-reveal" style="background-color: ${activeQuiz.selected === q.correct ? 'var(--accent-green-soft)' : 'var(--accent-orange-soft)'}; color: var(--text-primary);">
-                  <div class="font-bold mb-1">${activeQuiz.selected === q.correct ? '¡Respuesta correcta!' : 'Fundamento de cátedra:'}</div>${q.explanation}
+                  <div class="font-bold mb-1">${activeQuiz.selected === q.correct ? '¡Respuesta correcta!' : 'Fundamento teórico:'}</div>${q.explanation}
                 </div>
                 <button id="quiz-next-btn" class="tap-btn w-full mt-3.5 py-3.5 rounded-xl text-[14.5px] font-bold text-white" style="background-color: var(--accent-editorial);">${activeQuiz.index + 1 < total ? 'Siguiente pregunta →' : 'Ver diagnóstico final'}</button>
               ` : ''}
@@ -3328,9 +3558,9 @@
         viewSyllabus.innerHTML = `
           <div class="flex flex-col gap-4 animate-reveal">
             <div class="card-surface rounded-3xl p-5">
-              <span class="text-[11px] font-bold uppercase tracking-wider" style="color: var(--accent-editorial);">Universidad de Carabobo · FACES · Escuela de Economía</span>
-              <h2 class="serif-title text-[22px] font-bold mt-1">Finanzas II (Código EC8131)</h2>
-              <p class="text-[13px] text-secondary mt-1">Cátedra de Finanzas y Proyectos Económicos · Prof. Dr. Robert Parga</p>
+              <span class="text-[11px] font-bold uppercase tracking-wider" style="color: var(--accent-editorial);">Programa Analítico · Economía (8.º Semestre)</span>
+              <h2 class="serif-title text-[22px] font-bold mt-1">Finanzas Corporativas II (EC8131)</h2>
+              <p class="text-[13px] text-secondary mt-1">Unidades II a V · Valuación, Carteras y Estructura de Capital</p>
               <div class="grid grid-cols-3 gap-2 mt-4">
                 <div class="p-3 rounded-xl bg-subtle border border-subtle"><div class="text-[10.5px] font-semibold text-secondary">Capítulos</div><div class="text-[18px] font-bold text-primary tabular-nums mt-0.5">${state.readChapters.length}/${TOPICS.length}</div></div>
                 <div class="p-3 rounded-xl bg-subtle border border-subtle"><div class="text-[10.5px] font-semibold text-secondary">Simulacro</div><div class="text-[18px] font-bold tabular-nums mt-0.5" style="color: var(--accent-green);">${doneQ}/${QUIZ_QUESTIONS.length}</div></div>
@@ -3393,7 +3623,7 @@
       document.getElementById('confirm-reset-no').addEventListener('click', () => confirmModal.classList.add('hidden'));
       confirmModal.addEventListener('click', (e) => { if (e.target === confirmModal) confirmModal.classList.add('hidden'); });
       document.getElementById('confirm-reset-yes').addEventListener('click', () => {
-        state.readChapters = []; state.inlineChecks = {}; state.quizBest = {}; state.cfoProgress = {}; state.masteredFlashcards = [];
+        state.readChapters = []; state.bookmarks = []; state.inlineChecks = {}; state.quizBest = {}; state.cfoProgress = {}; state.masteredFlashcards = [];
         saveState(); confirmModal.classList.add('hidden'); updateMasteryPill(); activeQuiz = null;
         renderSyllabus(); showToast('Progreso restablecido');
       });
