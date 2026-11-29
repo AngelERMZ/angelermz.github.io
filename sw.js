@@ -1,4 +1,4 @@
-const CACHE_NAME = 'fincen-ec8131-v5';
+const CACHE_NAME = 'fincen-ec8131-v6';
 const ASSETS = [
   './',
   './index.html',
